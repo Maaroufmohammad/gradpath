@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}GradPath{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="top"><a class="logo" href="{{ url_for('home') }}">GradPath</a>
+    <nav>
+    {% if user %}<a href="{{ url_for('my_plan') }}">My plan</a><a href="{{ url_for('account') }}">Account</a>
+      <form action="{{ url_for('logout') }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link">Log out</button></form>
+    {% else %}<a href="{{ url_for('login_page') }}">Log in</a><a href="{{ url_for('signup_page') }}">Sign up</a>{% endif %}
+    </nav>
+  </header>
+  <main>{% block content %}{% endblock %}</main>
+  <footer>Unofficial student project, not run by LAU. Confirm your plan with your advisor. <a href="{{ url_for('suggestions') }}">Suggest something</a></footer>
+</body>
+</html>

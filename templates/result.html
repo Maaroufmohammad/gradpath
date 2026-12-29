@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% macro hidden(action, page) %}<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="state" value="{{ state }}"><input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="page" value="{{ page }}">{% endmacro %}
+{% block title %}My plan · GradPath{% endblock %}
+{% block content %}
+{% set around = 339.292 %}
+{% macro added_list(kind, title, page) %}{% set mine = o.added|selectattr("kind", "equalto", kind)|list %}{% if mine %}
+<section class="group list"><h3>{{ title }}</h3>
+{% for a in mine %}{% set state_name = "Not accepted" if a.rejected else ("Accepted" if kind == "abroad" else "I'm in") if a.confirmed else ("Waiting for LAU" if kind == "abroad" else "Waitlisted") %}<div class="row">
+  <span><strong>{{ a.code }}</strong> {{ a.title }} <span class="muted">{{ a.term }}, {{ a.credits|cr }} credits{{ ", " ~ (a.ects|cr) ~ " ECTS" if a.ects }}, {{ "counts as " ~ labels.get(a["for"], a["for"].split("#")[0]) if a["for"] else "extra" }}</span></span>
+  <span class="tag {{ 'done' if a.confirmed else 'no' if a.rejected else 'progress' }}">{{ state_name }}</span>
+  {% if a.confirmed or a.rejected %}{% set choices = [("unconfirm", "Undo")] %}{% elif kind == "abroad" %}{% set choices = [("confirm", "LAU accepted it"), ("reject", "Not accepted")] %}{% else %}{% set choices = [("confirm", "I got in")] %}{% endif %}
+  {% for action, text in choices %}<form action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden(action, page) }}<input type="hidden" name="id" value="{{ a.id }}"><button>{{ text }}</button></form>{% endfor %}
+  <form action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden("remove", page) }}<input type="hidden" name="id" value="{{ a.id }}"><button class="link" aria-label="Remove {{ a.code }}">Remove</button></form>
+</div>{% endfor %}
+</section>{% endif %}{% endmacro %}
+{% macro ring() %}
+  <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="{{ percent }}% completed">
+    <g transform="rotate(-90 60 60)">
+      <circle class="base" cx="60" cy="60" r="54"/>
+      <circle class="soon" cx="60" cy="60" r="54" stroke-dasharray="{{ around * (e.done + e.progress) / e.total }} {{ around }}"/>
+      <circle class="now" cx="60" cy="60" r="54" stroke-dasharray="{{ around * e.done / e.total }} {{ around }}"/>
+    </g>
+    <text x="60" y="64">{{ percent }}%</text><text class="small" x="60" y="81">completed!</text>
+  </svg>
+{% endmacro %}
+{% macro numbers() %}<ul class="legend"><li><i class="b-done"></i>{{ e.done|cr }} completed</li><li><i class="b-prog"></i>{{ e.progress|cr }} in progress</li><li><i></i>{{ e.left|cr }} left</li></ul>{% endmacro %}
+<nav class="tabs" aria-label="Your degree">
+  <a href="#progress">Progress</a><a href="#left">What's left</a><a href="#study">Study plan</a><a href="#whatif">What if</a><a href="#abroad">Study abroad</a><a href="#completed">Completed / In progress</a>
+</nav>
+{% if not e.adds_up %}<p class="error">These don't add up to {{ e.total|cr }} credits, so check this page against your report.</p>{% endif %}
+
+
+<section class="page" id="progress">
+  <div class="hero big">{{ ring() }}
+    <div><h1>{{ percent }}% completed</h1>
+    <p class="lead">{{ e.program }}{% if e.start %}, {{ curriculum }} curriculum ({{ e.start }}){% endif %}.</p>
+    {% if e.progress %}<p class="soon-text"><strong>{{ soon }}%</strong> once you pass the courses you're in</p>{% endif %}
+    {{ numbers() }}
+    {% if semesters %}<p class="finish">You could finish in <strong>{{ semesters[-1].term }}</strong>{% if minor %}, with a minor in {{ minor.name }}{% endif %}. <a href="#study">See my study plan</a></p>{% endif %}</div>
+  </div>
+  {% if not user %}<form class="save" action="{{ url_for('save') }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="state" value="{{ state }}">
+  <span>Want to keep this plan?</span><button class="primary">Save it with an account</button></form>{% endif %}
+<h2 class="part">By category</h2>
+<section class="group scroll"><table class="sums">
+  <thead><tr><th>Category</th><th>Completed</th><th>In progress</th><th>Left</th><th>Total</th></tr></thead>
+  <tbody>{% for c in categories %}<tr><td>{{ c.name }}</td><td>{{ c.done|cr }}</td><td>{{ c.progress|cr }}</td><td>{{ c.left|cr }}</td><td>{{ c.need|cr }}</td></tr>{% endfor %}</tbody>
+  <tfoot><tr><td>Total</td><td>{{ e.done|cr }}</td><td>{{ e.progress|cr }}</td><td>{{ e.left|cr }}</td><td>{{ e.total|cr }}</td></tr></tfoot>
+</table></section>
+</section>
+
+<section class="page" id="left">
+<h1>What's left</h1>
+<p class="lead">{{ e.left|cr }} credits left.{% if plan %} Each category shows what you need and what LAU suggests.{% endif %}</p>
+{% for c in categories if c.open %}
+<section class="group">
+  <h3>{{ c.name }} <small>{{ c.left|cr }} credits left</small></h3>
+  {% for r in c.requirements if r.state == "left" %}
+  <div class="need">
+    <p><strong>{{ r.name }}</strong>{% if r.title %} <span class="muted">{{ r.title }}</span>{% endif %}</p><span class="cr">{{ r.left|cr }} cr</span>
+    {% if r.whens and plan %}<p class="tip"><b>LAU suggests:</b> {% for w in r.whens|unique %}{{ w|when }}{{ " and " if not loop.last }}{% endfor %}</p>{% endif %}
+    {% if r.options %}<p class="muted">Choose from: {% for code, title in r.options.items() %}{{ code }} {{ title }}{{ ", " if not loop.last }}{% endfor %}</p>{% elif not r.title and r.note %}<p class="muted">{{ r.note }}</p>{% endif %}
+  </div>
+  {% endfor %}
+  {% if c.note %}<p class="foot">{{ c.note }}</p>{% endif %}
+</section>
+{% endfor %}
+
+</section>
+
+<section class="page" id="study">
+<h1>Suggested study plan</h1>
+{% if semesters %}<p class="lead">You could finish in <strong>{{ semesters[-1].term }}</strong>{% if minor %}, with a minor in {{ minor.name }}{% endif %}. Up to {{ limit }} credits a semester{{ " and 9 in summer" if o.summers or o.pace != "normal" else ", no summer courses" }}.</p>
+{% else %}<p class="lead">There's nothing left to plan.</p>{% endif %}
+{% if error and page == "study" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="switch" action="{{ url_for('change_plan') }}#study" method="post">{{ hidden("pace", "study") }}
+  <button name="pace" value="normal" aria-pressed="{{ 'true' if o.pace == 'normal' else 'false' }}">My own pace</button><button name="pace" value="fast" aria-pressed="{{ 'true' if o.pace == 'fast' else 'false' }}">Fast{{ " (18 credits)" if not e.graduate }}</button>{% if not e.graduate %}<button name="pace" value="max" aria-pressed="{{ 'true' if o.pace == 'max' else 'false' }}">Maximum (21 credits)</button>{% endif %}
+</form>
+{% if too_soon %}<p class="error">This finishes sooner than LAU's minimum of {{ e.min_semesters }} regular semesters, so you may need another one.</p>{% endif %}
+{% for t in late %}<p class="error">You finish before {{ t }}, so that semester isn't in your plan.</p>{% endfor %}
+{% if not plan %}<p class="error">We don't have LAU's suggested plan for your program and starting year yet. This order is GradPath's own estimate: lower-numbered courses come first. Check prerequisites before you use it.</p>{% endif %}
+
+{% if o.pace != "normal" %}<p class="hint">This is a heavy plan with no breaks.{% if o.pace == "max" %} More than 18 credits can cost extra and may need approval, so ask first.{% endif %} Check that each course is offered that semester, especially in summer. If a class is full, join the waitlist and add it on the Completed / In progress page.</p>{% endif %}
+<div class="terms">
+{% for s in semesters %}
+  <section class="group"><h3>{{ s.term }} <small>{{ s.credits|cr }} credits</small></h3>
+    {% if s.kind %}<p class="kind">{{ {"abroad": "Abroad" ~ (" at " ~ o.university if o.university else "") ~ (", electives only" if s.term == o.electives_term else ""), "electives": "Electives only", "now": "Add these to your " ~ s.busy|default(0)|cr ~ " credits"}[s.kind] }}</p>{% endif %}
+    {% if s.over %}<p class="muted">This is over your credit limit.</p>{% endif %}
+    {% if s.kind == "abroad" and not s.courses %}<p class="muted">Add your courses on the Study abroad page. They appear here once LAU accepts them.</p>{% endif %}
+    {% if not s.courses and not s.kind %}<p class="muted">Nothing you need opens this semester.</p>{% endif %}
+    <ul>{% for x in s.courses %}<li><strong>{{ x.name }}{% if x.tag == "minor" %} <em>Minor</em>{% elif x.tag %} <em>{{ "Abroad" if x.tag == "abroad" else "Added" }}</em>{% endif %}</strong><span class="muted">{{ x.title or (x.credits|cr ~ " credits") }}</span>
+      {% if x.tag not in ("abroad", "waitlist") %}<details class="why"><summary aria-label="Can't take {{ x.name }} in {{ s.term }}">Not this semester</summary>
+        <form action="{{ url_for('change_plan') }}#study" method="post">{{ hidden("skip", "study") }}<input type="hidden" name="id" value="{{ x.id }}"><input type="hidden" name="term" value="{{ s.term }}">
+          <label>Why?<select name="reason"><option value="conflict">Time conflict</option><option value="offered">Not offered this semester</option><option value="season">Never opens in {{ s.term.split()[0]|lower }}</option><option value="other">Other</option></select></label>
+          <label class="with">Clashes with<select name="with"><option value="">Choose a course</option>{% for y in s.courses if y.id != x.id %}<option value="{{ y.id if y.tag not in ("abroad", "waitlist") else y.name }}">{{ y.name }}</option>{% endfor %}{% if s.kind == "now" %}{% for y in current %}<option>{{ y.code }}</option>{% endfor %}{% endif %}</select></label>
+          <button class="primary">Readjust my plan</button></form></details>{% endif %}</li>{% endfor %}
+      {% for x in s.pending %}<li class="wait"><strong>{{ x.name }}</strong><span class="muted">{{ "Waiting for LAU's approval" if x.tag == "abroad" else "On the waitlist" }}, not counted yet</span></li>{% endfor %}</ul>
+  </section>
+{% endfor %}
+</div>
+{% if o.skips or o.closed %}
+<section class="group list"><h3>Your changes</h3>
+{% for id, season in o.closed %}<form action="{{ url_for('change_plan') }}#study" method="post">{{ hidden("open", "study") }}<input type="hidden" name="id" value="{{ id }}"><input type="hidden" name="season" value="{{ season }}">
+  <span>{{ labels.get(id, id.split("#")[0]) }} never opens in {{ season|lower }}</span><button class="link">Undo</button></form>{% endfor %}
+{% for change in o.skips %}{% set id, term = change[0], change[1] %}<form action="{{ url_for('change_plan') }}#study" method="post">{{ hidden("unskip", "study") }}<input type="hidden" name="id" value="{{ id }}"><input type="hidden" name="term" value="{{ term }}">
+  <span>Moved {{ labels.get(id, id.split("#")[0]) }} out of {{ term }}{% if change|length > 2 %}: {{ change[2] }}{% endif %}</span><button class="link">Undo</button></form>{% endfor %}
+</section>{% endif %}
+
+<p class="hint">This plan assumes you pass your current courses{% if not plan or not plan.requirements %}, and we haven't checked every prerequisite{% endif %}. LAU may not offer every course each semester, so check with your advisor before you register.{% if e.min_semesters %} LAU also asks for at least {{ e.min_semesters }} regular semesters, not counting summers or freshman year.{% endif %}</p>
+{% if plan %}<p class="hint">Suggestions come from the <a href="{{ plan.source }}">LAU {{ plan.catalog }} catalog</a>.</p>{% endif %}
+</section>
+
+<section class="page" id="whatif">
+<h1>What if?</h1>
+{% if semesters %}<p class="lead">Try changes and see when you'd finish. Right now that's <strong>{{ semesters[-1].term }}</strong>{% if minor %} with a minor in {{ minor.name }}{% endif %}. <a href="#study">See the plan</a></p>{% endif %}
+{% if error and page == "whatif" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<h2 class="part">Semesters</h2>
+<form class="card settings" action="{{ url_for('change_plan') }}#study" method="post">{{ hidden("settings", "study") }}
+  <div><label for="elec">Semester with only electives</label>
+    <select id="elec" name="electives_term"><option value="">None</option>{% for t in terms if not t.startswith("Summer") %}<option {{ "selected" if o.electives_term == t }}>{{ t }}</option>{% endfor %}</select></div>
+  {% if o.pace != "normal" %}<p class="muted check">You chose a faster pace on the Study plan page, so GradPath sets the credits and summers.</p>
+  {% else %}<div><label for="max">Most credits per semester</label>
+    <select id="max" name="max_credits"><option value="0">Usual ({{ 9 if e.graduate else 16 }})</option>{% for n in range(6, 22) %}<option {{ "selected" if o.max_credits == n }}>{{ n }}</option>{% endfor %}</select></div>
+  <label class="check"><input type="checkbox" name="summers" {{ "checked" if o.summers }}> Use summer courses (up to 9 credits)</label>{% endif %}
+  <button class="primary">Generate new study plan</button>
+</form>
+{% if semesters %}<section class="group scroll"><table class="sums"><thead><tr><th>Pace</th><th>You finish in</th></tr></thead>
+<tbody>{% for f in faster %}<tr><td>{{ f.name }}</td><td>{{ f.finish }}</td></tr>{% endfor %}</tbody></table></section>
+{% endif %}
+{% if minors %}
+<h2 class="part">Add a minor</h2>
+<p class="lead">Sorted by the fewest extra credits. Press Compare to see your semesters with and without it.</p>
+{% macro half(x) %}{% if x %}<ul>{% for c in x.courses %}<li {{ "class=extra" if c.tag == "minor" }}><strong>{{ c.name }}</strong> <span class="muted">{{ c.title }}</span></li>{% else %}<li class="muted">No courses</li>{% endfor %}</ul><p class="muted">{{ x.credits|cr }} credits</p>{% else %}<p class="muted">Already finished</p>{% endif %}{% endmacro %}
+{% if comparison %}<section class="group" id="compare">
+<h3>{{ comparison.name }}, side by side <form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("compare", "whatif") }}<button class="link" name="minor" value="">Close</button></form></h3>
+<p class="muted">Courses the minor needs are in green. It adds {{ comparison.extra_credits|cr }} credits.</p>
+<div class="scroll plain"><table class="sides"><thead><tr><th>Semester</th><th>Without the minor<span class="muted block">Finish in {{ comparison.finish_without }}</span></th><th>With the minor<span class="muted block">Finish in {{ comparison.finish_with }}</span></th></tr></thead>
+<tbody>{% for row in comparison.rows %}<tr><th scope="row">{{ row.term }}</th><td>{{ half(row.without) }}</td><td>{{ half(row["with"]) }}</td></tr>{% endfor %}</tbody></table></div>
+<form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("minor", "whatif") }}{% if minor and minor.name == comparison.name %}<button name="minor" value="">Remove this minor from my plan</button>{% else %}<button class="primary" name="minor" value="{{ comparison.name }}">Add this minor to my plan</button>{% endif %}</form>
+</section>{% endif %}
+<section class="group scroll"><table class="sums"><thead><tr><th>Minor</th><th>Extra credits</th><th>You finish in</th><th></th></tr></thead>
+<tbody>{% for m in minors %}<tr><td>{{ m.name }}<span class="muted block">{% if m.have %}You have {{ m.have|map(attribute="code")|join(", ") }}. {% endif %}{% if m.shared %}Your degree can cover {{ m.shared|map(attribute="code")|join(", ") }}.{% endif %}</span></td><td>{{ m.extra_credits|cr }}</td><td>{{ m.finish }}</td>
+  <td><form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("minor", "whatif") }}{% if minor and minor.name == m.name %}<button name="minor" value="" aria-label="Remove {{ m.name }}">Remove</button>{% else %}<button name="minor" value="{{ m.name }}" aria-label="Add {{ m.name }}">Add</button>{% endif %}</form><form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("compare", "whatif") }}<button name="minor" value="{{ m.name }}" data-go="compare" aria-label="Compare {{ m.name }}">Compare</button></form></td></tr>{% endfor %}</tbody></table></section>
+<p class="hint">At least 9 credits of a minor must be outside your program. GradPath picks courses for you to get the lowest number, so your real choices may differ. Not every LAU minor is here yet.{% if minor %} <a href="{{ minor.source }}">See LAU's page for {{ minor.name }}</a>.{% endif %}</p>
+{% endif %}
+<a class="wide-button go" href="#study">Generate new study plan</a>
+</section>
+
+<section class="page" id="abroad">
+<h1>Study abroad</h1>
+<p class="lead">Pick where you're going and see which courses LAU accepted from there before.</p>
+{% if error and page == "abroad" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="card settings" action="{{ url_for('change_plan') }}#abroad" method="post">{{ hidden("abroad", "abroad") }}
+  <div><label for="aterm">Semester</label>
+    <select id="aterm" name="abroad_term"><option value="">None</option>{% for t in terms if not t.startswith("Summer") %}<option {{ "selected" if o.abroad_term == t }}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="search"><label for="uni">University</label>
+    <input id="uni" name="university" value="{{ o.university }}" maxlength="80" placeholder="Start typing its name" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="uni-list" aria-autocomplete="list">
+    <ul id="uni-list" role="listbox" hidden></ul></div>
+  <div id="uni-country" {{ "hidden" if not o.university_country }}><label for="country">Not on our list. Which country?</label><input id="country" name="country" value="{{ o.university_country }}" maxlength="40"></div>
+  <button class="primary">Find matching courses</button>
+</form>
+{{ added_list("abroad", "Your courses abroad", "abroad") }}
+{% if o.added|selectattr("kind", "equalto", "abroad")|list %}<a class="wide-button go" href="#study">Generate new study plan</a>{% endif %}
+{% if o.abroad_term and o.university %}
+<form class="card settings sheet" action="{{ url_for('change_plan') }}#abroad" method="post" enctype="multipart/form-data">{{ hidden("sheet", "abroad") }}
+  <div class="check"><label for="sheet">Excel sheet of {{ o.university }}'s courses</label><input id="sheet" name="sheet" type="file" accept=".xlsx,.xls,.csv" required>
+  <p class="muted">{% if o.sheet %}Using your sheet of {{ o.sheet.total }} courses. Upload another to replace it.{% else %}Optional. The one LAU's international office gives you.{% endif %}</p></div>
+  <button>Use this sheet</button>
+</form>
+{% set rows = matches|selectattr("matches")|list %}{% set unmatched = matches|rejectattr("matches")|list %}
+<h2 class="part">Matches for {{ o.abroad_term }}{{ ", electives only" if o.abroad_term == o.electives_term }}</h2>
+<p class="lead">Green means LAU accepted it before, so it counts in your plan as soon as you add it. Anything else waits until LAU accepts it.</p>
+{% if o.university and not known_university %}<p class="hint">We don't have past acceptances from {{ o.university }}. Upload its Excel sheet, or add courses yourself below.</p>{% endif %}
+{% for m in rows %}<section class="group match">
+  <h3><span>{{ m.item.label }} <span class="muted">{{ m.item.title }}</span></span><small>{{ m.item.credits|cr }} credits</small></h3>
+  {% for c in m.matches %}{% if loop.index == 5 %}<details><summary>Show {{ m.matches|length - 4 }} more</summary>{% endif %}
+  <div class="offer {{ 'yes' if c.accepted }}"><span>{% if c.source %}<a href="{{ c.source }}" target="_blank" rel="noopener">{{ c.name }}</a>{% else %}<strong>{{ c.name }}</strong>{% endif %}
+    <span class="muted block">{% if c.accepted %}Accepted as {{ c.as }} for {{ c.credits|cr }} credits, {{ c.when }}{% else %}Possible match{% if c.when %}, runs in {{ c.when }}{% endif %}{% endif %}{% if c.ects %}, {{ c.ects|cr }} ECTS{% endif %}{% if c.note %}. {{ c.note }}{% endif %}{% if c.other %}. LAU has also counted it as {{ c.other }}, so confirm this one{% endif %}{% if c.listed is sameas false %}. Not in your sheet{% elif not c.same %}. Check it runs in {{ o.abroad_term.split()[0]|lower }}{% endif %}</span></span>
+    <form action="{{ url_for('change_plan') }}#abroad" method="post">{{ hidden("add_abroad", "abroad") }}<input type="hidden" name="for" value="{{ m.item.id }}"><input type="hidden" name="key" value="{{ c.key }}"><button aria-label="Add {{ c.name }} for {{ m.item.label }}">Add</button></form></div>
+  {% if loop.last and loop.index > 4 %}</details>{% endif %}{% endfor %}
+</section>{% endfor %}
+{% if unmatched %}<section class="group"><h3>No match yet</h3><p class="muted">Press one to search the web.</p>
+<p class="chips">{% for m in unmatched %}<a class="chip open" href="{{ m.search }}" target="_blank" rel="noopener">{{ m.item.label }}</a>{% endfor %}</p></section>{% endif %}
+{% if matches %}<form class="card settings" action="{{ url_for('change_plan') }}#abroad" method="post">{{ hidden("add_abroad", "abroad") }}
+  <div><label for="atitle">Found a course yourself?</label><input id="atitle" name="title" maxlength="80" placeholder="Course name there" required></div>
+  <div><label for="afor">Could count as</label><select id="afor" name="for">{% for m in matches %}<option value="{{ m.item.id }}">{{ m.item.label }}{{ ": " ~ m.item.title if m.item.title }}</option>{% endfor %}</select></div>
+  <button>Add it</button>
+</form>{% endif %}
+{% endif %}
+</section>
+
+<section class="page" id="completed">
+<h1>Completed / In progress</h1>
+{% if error and page == "completed" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<p class="lead">{{ e.done|cr }} credits finished{% if e.progress %}, and {{ e.progress|cr }} more in progress (in yellow){% endif %}.</p>
+<section class="group">
+{% for c in categories if c.done_courses or c.progress_courses %}
+  <div class="done-row"><strong>{{ c.name }}</strong><div class="chips">
+    {% for x in c.done_courses %}<span class="chip" title="{{ x.title }}">{{ x.code }}</span>{% endfor %}
+    {% for x in c.progress_courses %}<span class="chip prog" title="{{ x.title }}, {{ x.term }}">{{ x.code }}</span>{% endfor %}
+  </div></div>
+{% endfor %}
+</section>
+{% if e.extra %}<p class="muted">Extra, not needed for your plan: {% for c in e.extra %}{{ c.code }}{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
+
+<h2 class="part">Add a course</h2>
+<p class="lead">On a waitlist? Add the course here, then press "I got in" when you do. It only counts once you're in.</p>
+<form class="card settings" action="{{ url_for('change_plan') }}#completed" method="post">{{ hidden("add", "completed") }}
+  <div><label for="kind">Type</label><select id="kind" name="kind"><option value="waitlist">I'm on the waitlist</option><option value="in">I'm in this course</option></select></div>
+  <div><label for="code">Course code</label><input id="code" name="code" placeholder="CSC460" maxlength="16" required></div>
+  <div><label for="ctitle">Course name</label><input id="ctitle" name="title" maxlength="80" placeholder="Optional"></div>
+  <div><label for="ccr">LAU credits</label><input id="ccr" name="credits" type="number" min="0" max="12" step="0.5" value="3" required></div>
+  <div><label for="cterm">Semester</label><select id="cterm" name="term">{% for t in [now] + terms %}<option>{{ t }}</option>{% endfor %}</select></div>
+  <div><label for="cfor">Counts as</label><select id="cfor" name="for"><option value="auto">Find it for me</option><option value="">Extra, nothing in my plan</option>{% for i in left_items %}<option value="{{ i.id }}">{{ i.label }}{{ ": " ~ i.title if i.title }}</option>{% endfor %}</select></div>
+  <button>Add course</button>
+</form>
+{{ added_list("waitlist", "Courses you added", "completed") }}
+
+<a class="wide-button go" href="#study">Generate new study plan</a>
+</section>
+<script>
+  // Shows one page at a time. Without JavaScript, everything stays visible.
+  const pages = [...document.querySelectorAll(".page")], tabs = [...document.querySelectorAll(".tabs a")];
+  function open() {
+    const id = pages.some((p) => "#" + p.id === location.hash) ? location.hash.slice(1) : "progress";
+    pages.forEach((p) => p.classList.toggle("on", p.id === id));
+    tabs.forEach((t) => t.hash === "#" + id ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current"));
+    scrollTo(0, 0);
+  }
+  document.documentElement.classList.add("js");
+  // "Clashes with" only matters for a time conflict.
+  document.querySelectorAll(".why select[name=reason]").forEach((reason) => {
+    const rival = reason.form.querySelector(".with");
+    const show = () => { rival.hidden = reason.value !== "conflict"; rival.querySelector("select").required = !rival.hidden; };
+    reason.onchange = show;
+    show();
+  });
+  addEventListener("hashchange", open);
+  open();
+  // After a change, stay where the student was instead of jumping to the top.
+  try {
+    const saved = JSON.parse(sessionStorage.getItem("place") || "null");
+    sessionStorage.removeItem("place");
+    if (saved && saved.hash === location.hash) {
+      // Wait until the browser has done its own jump to the #page in the address.
+      addEventListener("load", () => setTimeout(() => {
+        const target = saved.go && document.getElementById(saved.go);
+        target ? target.scrollIntoView() : scrollTo(0, saved.y);
+      }));
+    }
+    document.addEventListener("submit", (e) => {
+      // Not e.target.action: these forms have a field with that name.
+      const hash = "#" + ((e.target.getAttribute("action") || "").split("#")[1] || "");
+      sessionStorage.setItem("place", JSON.stringify({ hash, y: hash === (location.hash || "#progress") ? scrollY : 0,
+        go: (e.submitter && e.submitter.dataset.go) || "" }));
+    });
+  } catch { /* private browsing can block this; the page still works */ }
+</script>
+<script id="uni-data" type="application/json">{{ universities|tojson }}</script>
+<script src="{{ url_for('static', filename='university.js') }}"></script>
+{% endblock %}

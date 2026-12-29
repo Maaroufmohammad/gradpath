@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}Suggestions · GradPath{% endblock %}
+{% block content %}
+<h1>What should we add?</h1>
+<p class="lead">Tell us what's missing, wrong or confusing.</p>
+{% if sent %}<p class="good" role="status">Thank you! We got it.</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<form class="card" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="text">Your suggestion</label><textarea id="text" name="text" rows="5" maxlength="1000" required></textarea>
+  <p class="hint">It's anonymous. Don't include your ID or grades.</p>
+  <button class="primary">Send</button></form>
+{% if everything is not none %}<h2 class="part">All suggestions ({{ everything|length }})</h2>
+<section class="group list">{% for s in everything %}<div class="row"><span>{{ s.text }} <span class="muted block">{{ s.at }}</span></span></div>{% else %}<p>None yet.</p>{% endfor %}</section>{% endif %}
+{% endblock %}
