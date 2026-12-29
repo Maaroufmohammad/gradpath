@@ -1,0 +1,186 @@
+from datetime import date
+
+from minors import MINORS, add_minor, compare_minors, side_by_side
+from planner import make_categories
+from schedule import DEFAULTS, items_left, make_semesters, match_item, pace, regular_semesters
+from test_planner import CS, requirement
+
+LEFT = ["ENG202", "LAS212", "MTH305", "MTH312", "CSC430", "CSC380", "AI and Data Science", "Change Makers"]
+
+
+def categories():
+    done = [requirement(c, 0, c, term="Fall 2026") for c in ("CSC243", "MTH207", "CSC310", "CSC320", "MTH201")]
+    reqs = done + [requirement(name) for name in LEFT]
+    return make_categories({"areas": [{"name": "Major", "note": "", "requirements": reqs}]}, CS)
+
+
+def plan(limit=9, **options):
+    return make_semesters(categories(), limit, options)
+
+
+def where(semesters, name):
+    return next((s["term"] for s in semesters for c in s["courses"] if c["name"] == name), None)
+
+
+def added(code, term, confirmed=True, replaces="", kind="waitlist", credits=3):
+    return {"id": code, "code": code, "title": "", "credits": credits, "term": term, "kind": kind,
+            "for": replaces, "confirmed": confirmed}
+
+
+def test_skipping_moves_a_course_to_later():
+    before = plan()
+    first = before[0]["courses"][0]
+    after = plan(skips=[[first["id"], before[0]["term"]]])
+    assert where(after, first["name"]) != before[0]["term"]
+    assert sum(len(s["courses"]) for s in after) == len(LEFT)
+
+
+def test_electives_only_semester():
+    chosen = plan(electives_term="Fall 2027")
+    semester = next(s for s in chosen if s["term"] == "Fall 2027")
+    assert semester["courses"] and all(c["elective"] for c in semester["courses"])
+
+
+def test_semester_abroad_has_only_approved_courses():
+    item = "Change Makers#1"
+    pending = plan(abroad_term="Fall 2027", added=[added("SOC1", "Fall 2027", False, item, "abroad")])
+    abroad = next(s for s in pending if s["term"] == "Fall 2027")
+    assert abroad["courses"] == [] and abroad["pending"]
+    assert where(pending, "Change Makers")  # still planned at LAU until it's approved
+
+    approved = plan(abroad_term="Fall 2027", added=[added("SOC1", "Fall 2027", True, item, "abroad")])
+    abroad = next(s for s in approved if s["term"] == "Fall 2027")
+    assert [c["name"] for c in abroad["courses"]] == ["SOC1"]
+    assert where(approved, "Change Makers") is None
+
+
+def test_waitlisted_course_counts_only_once_in():
+    waiting = plan(added=[added("CSC460", "Spring 2027", False, "AI and Data Science#1")])
+    assert where(waiting, "AI and Data Science") and not where(waiting, "CSC460")
+    inside = plan(added=[added("CSC460", "Spring 2027", True, "AI and Data Science#1")])
+    assert where(inside, "CSC460") == "Spring 2027" and not where(inside, "AI and Data Science")
+
+
+def test_getting_into_a_course_this_semester_unlocks_the_next_one():
+    reqs = [requirement("CSC243", 0, "CSC243", term="Fall 2026"), requirement("MTH201"), requirement("MTH305")]
+    cats = make_categories({"areas": [{"name": "M", "note": "", "requirements": reqs}]}, CS)
+    result = make_semesters(cats, 16, {"added": [added("MTH201", "Fall 2026", True, "MTH201#1")]})
+    assert [(s["term"], [c["name"] for c in s["courses"]]) for s in result] == [("Spring 2027", ["MTH305"])]
+
+
+def test_course_is_matched_to_its_requirement():
+    items = items_left(categories())
+    assert match_item("CSC380", items) == "CSC380#1"
+    assert match_item("CSC461", items) == "AI and Data Science#1"
+    assert match_item("ART101", items) == ""
+
+
+def test_summers_finish_sooner_and_stay_small():
+    summers = plan(summers=True)
+    assert any(s["term"].startswith("Summer") for s in summers)
+    assert all(s["credits"] <= 9 for s in summers if s["term"].startswith("Summer"))
+    assert len([s for s in summers if not s["term"].startswith("Summer")]) <= len(plan())
+
+
+def test_minor_uses_what_you_have_and_keeps_nine_outside():
+    items, summary = add_minor(categories(), "Mathematics")
+    assert {"MTH201", "MTH207"} == {c["code"] for c in summary["have"]}
+    assert "MTH305" in {c["code"] for c in summary["shared"]}
+    assert summary["extra_credits"] >= 9
+
+
+def test_every_minor_can_be_planned_completely():
+    options = dict(DEFAULTS)
+    for minor in MINORS:
+        items, summary = add_minor(categories(), minor["name"])
+        result = make_semesters(categories(), 15, options, items)
+        assert sum(len(s["courses"]) for s in result) == len(items), minor["name"]
+        total = sum(c["credits"] for k in ("have", "shared", "extra") for c in summary[k])
+        assert total >= minor["total"], minor["name"]
+
+
+def test_own_major_is_not_offered_as_a_minor():
+    names = {m["name"] for m in compare_minors(categories(), "BS in Computer Science", 16, dict(DEFAULTS))}
+    assert "Computer Science" not in names and "Mathematics" in names
+
+
+def test_regular_semesters_skip_summer():
+    assert regular_semesters("Fall 2025", "Spring 2028") == 6
+
+
+def test_neighbouring_courses_wait_only_if_they_are_a_sequence():
+    def course(code, title):
+        return {"id": code, "name": code, "title": title, "codes": [code], "credits": 3, "needs": [], "checked": False,
+                "order": 5, "options": {}, "elective": False, "tag": "", "label": code}
+    separate = [course("COE543", "Data Processing"), course("COE544", "Algorithms")]
+    sequence = [course("ACC311", "Accounting I"), course("ACC312", "Accounting II")]
+    assert len(make_semesters(categories(), 16, None, separate)) == 1
+    assert len(make_semesters(categories(), 16, None, sequence)) == 2
+
+
+def fast(today, *in_progress):
+    reqs = [requirement(c, 0, c, term="Spring 2026") for c in ("CSC243", "MTH207", "CSC310", "CSC320", "CSC326")]
+    reqs += [requirement(c, 0, c, "progress") for c in in_progress] + [requirement(name) for name in LEFT]
+    cats = make_categories({"areas": [{"name": "Major", "note": "", "requirements": reqs}]}, CS)
+    limit, options = pace({**DEFAULTS, "pace": "fast", "today": today})
+    return make_semesters(cats, limit, options)
+
+
+def test_fast_plan_fills_the_semester_you_are_registering_for():
+    result = fast(date(2026, 12, 29), "MTH201", "CSC490", "CSC491", "CSC244")
+    assert result[0]["term"] == "Spring 2027" and result[0]["credits"] == 18
+    assert "MTH305" not in [c["name"] for c in result[0]["courses"]]  # it needs MTH201 first
+    assert sum(len(s["courses"]) for s in result) == len(LEFT)
+
+
+def test_fast_plan_leaves_a_semester_that_already_started():
+    assert fast(date(2027, 3, 1), "MTH201")[0]["term"] == "Summer 2027"
+
+
+def test_fast_plan_respects_the_limits():
+    for semester in fast(date(2026, 12, 29), "MTH201"):
+        assert semester["credits"] <= (9 if semester["term"].startswith("Summer") else 18)
+
+
+def test_a_smaller_course_leaves_the_rest_of_an_elective():
+    result = plan(added=[added("ART1", "Spring 2027", True, "Change Makers#1", credits=2)])
+    rest = [c for s in result for c in s["courses"] if c["name"] == "Change Makers"]
+    assert [c["credits"] for c in rest] == [1]
+
+
+def test_credit_limits_for_each_pace():
+    assert pace({**DEFAULTS, "pace": "fast"})[0] == 18
+    assert pace({**DEFAULTS, "pace": "max"})[0] == 21
+    assert pace(dict(DEFAULTS))[0] == 16
+
+
+def test_business_minor_takes_accounting_before_finance():
+    items, summary = add_minor(categories(), "Business")
+    result = make_semesters(categories(), 16, dict(DEFAULTS), items)
+    order = [c["name"] for s in result for c in s["courses"]]
+    terms = {c["name"]: i for i, s in enumerate(result) for c in s["courses"]}
+    assert terms["ACC203"] < terms["FIN301"] and "ECO201" in order
+    assert summary["extra_credits"] == 18
+
+
+def test_a_course_closed_in_fall_is_never_planned_in_fall():
+    result = plan(closed=[["CSC430#1", "Fall"], ["ENG202#1", "Fall"]])
+    for name in ("CSC430", "ENG202"):
+        assert where(result, name).startswith("Spring")
+    assert sum(len(s["courses"]) for s in result) == len(LEFT)
+
+
+def test_closed_season_also_holds_for_the_current_semester():
+    limit, options = pace({**DEFAULTS, "pace": "fast", "today": date(2026, 12, 29), "closed": [["CSC430#1", "Spring"]]})
+    reqs = [requirement("CSC320", 0, "CSC320", term="Spring 2026"), requirement("CSC490", 0, "CSC490", "progress"), requirement("CSC430")]
+    cats = make_categories({"areas": [{"name": "Major", "note": "", "requirements": reqs}]}, CS)
+    assert [s["term"] for s in make_semesters(cats, limit, options) if s["courses"]] == ["Summer 2027"]
+
+
+def test_side_by_side_shows_both_plans():
+    result = side_by_side(categories(), "Psychology", 12, dict(DEFAULTS))
+    def total(side):
+        return sum(len(row[side]["courses"]) for row in result["rows"] if row[side])
+    assert total("without") == len(LEFT) and total("with") == len(LEFT) + 6
+    assert result["rows"][-1]["without"] is None  # the plan without the minor ends sooner
+    assert side_by_side(categories(), "Nothing", 12, dict(DEFAULTS)) is None

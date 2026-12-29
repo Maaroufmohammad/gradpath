@@ -1,0 +1,247 @@
+import io
+import sqlite3
+
+import accounts
+import pytest
+from app import app
+from test_evaluation import report  # noqa: F401  (the invented report)
+
+
+class Browser:
+    def __init__(self):
+        self.client = app.test_client()
+        self.client.get("/")
+
+    def post(self, path, **data):
+        with self.client.session_transaction() as session:
+            data["csrf"] = session["csrf"]
+        return self.client.post(path, data=data, follow_redirects=True)
+
+    def get(self, path):
+        return self.client.get(path, follow_redirects=True)
+
+
+def state_in(page):
+    return page.data.decode().split('name="state" value="')[1].split('"')[0]
+
+
+def test_plan_is_kept_after_signing_up_and_logging_in_again(report):
+    one = Browser()
+    page = one.post("/result", report=(io.BytesIO(report), "r.pdf"))
+    assert b"Save it with an account" in page.data
+    page = one.post("/signup", email="Student@Example.com", password="long enough", state=state_in(page))
+    assert b"Suggested study plan" in page.data
+    one.post("/plan", action="settings", max_credits="12", summers="on")
+
+    two = Browser()
+    page = two.post("/login", email="student@example.com ", password="long enough")
+    assert b"Up to 12 credits" in page.data and b"and 9 in summer" in page.data
+
+
+def test_password_is_never_stored_as_text(report):
+    Browser().post("/signup", email="hash@example.com", password="my secret words")
+    with sqlite3.connect(accounts.DATA / "gradpath.db") as db:
+        saved = db.execute("SELECT password FROM users WHERE email = 'hash@example.com'").fetchone()[0]
+    assert "my secret words" not in saved and saved.startswith("scrypt:")
+
+
+def test_saved_plan_has_no_name_id_or_grades(report):
+    user = Browser()
+    user.post("/signup", email="private@example.com", password="long enough")
+    user.post("/result", report=(io.BytesIO(report), "r.pdf"))
+    with sqlite3.connect(accounts.DATA / "gradpath.db") as db:
+        data = db.execute("SELECT data FROM plans p JOIN users u ON u.id = p.user_id WHERE email = 'private@example.com'").fetchone()[0]
+    for private in ("Test Student", "000000000", "A-", "grade\""):
+        assert private not in data
+
+
+@pytest.mark.parametrize("email, password, message", [
+    ("not-an-email", "long enough", b"valid email"), ("a@b.com", "short", b"at least 8")])
+def test_bad_sign_ups(email, password, message):
+    assert message in Browser().post("/signup", email=email, password=password).data
+
+
+def test_same_email_twice():
+    Browser().post("/signup", email="twice@example.com", password="long enough")
+    assert b"already an account" in Browser().post("/signup", email="TWICE@example.com", password="other words").data
+
+
+def test_wrong_password_then_lockout():
+    Browser().post("/signup", email="lock@example.com", password="long enough")
+    browser = Browser()
+    for _ in range(5):
+        assert b"email or password is wrong" in browser.post("/login", email="lock@example.com", password="guess guess").data
+    assert b"Too many wrong tries" in browser.post("/login", email="lock@example.com", password="long enough").data
+
+
+def test_forms_without_the_secret_are_refused():
+    user = Browser()
+    user.post("/signup", email="csrf@example.com", password="long enough")
+    assert user.client.post("/account", data={"action": "delete", "password": "long enough"}).status_code == 400
+    assert b"csrf@example.com" in user.get("/account").data
+
+
+def test_changing_password_logs_out_other_devices():
+    one, two = Browser(), Browser()
+    one.post("/signup", email="devices@example.com", password="long enough")
+    two.post("/login", email="devices@example.com", password="long enough")
+    assert b"is changed" in one.post("/account", action="password", old="long enough", new="even longer now").data
+    assert b"devices@example.com" in one.get("/account").data
+    assert b"devices@example.com" not in two.get("/account").data
+
+
+def test_delete_account_removes_everything(report):
+    user = Browser()
+    user.post("/signup", email="gone@example.com", password="long enough")
+    user.post("/result", report=(io.BytesIO(report), "r.pdf"))
+    assert b"nothing was deleted" in user.post("/account", action="delete", password="wrong words").data
+    user.post("/account", action="delete", password="long enough")
+    with sqlite3.connect(accounts.DATA / "gradpath.db") as db:
+        assert db.execute("SELECT COUNT(*) FROM users WHERE email = 'gone@example.com'").fetchone()[0] == 0
+        assert db.execute("SELECT COUNT(*) FROM plans WHERE user_id NOT IN (SELECT id FROM users)").fetchone()[0] == 0
+
+
+def test_changed_plan_data_is_refused(report):
+    visitor = Browser()
+    state = state_in(visitor.post("/result", report=(io.BytesIO(report), "r.pdf")))
+    assert b"Upload your report again" in visitor.post("/plan", action="settings", state=state[:-4] + "AAAA").data
+
+
+def test_waitlist_from_the_page(report):
+    visitor = Browser()
+    state = state_in(visitor.post("/result", report=(io.BytesIO(report), "r.pdf")))
+    page = visitor.post("/plan", state=state, action="add", code="fin 301", credits="3", term="Fall 2027", kind="waitlist", **{"for": "auto"})
+    assert b"Waitlisted" in page.data and b"counts as FIN301" in page.data
+    page = visitor.post("/plan", state=state_in(page), action="add", code="<script>", credits="3", term="Fall 2027")
+    assert b"Enter a course code" in page.data
+    page = visitor.post("/plan", state=state_in(page), action="add", code="XYZ101", credits="3", term="Fall 2027", title="<b>x</b>")
+    assert b"<b>x</b>" not in page.data
+
+
+def test_guest_can_go_back_to_the_plan_without_an_account(report):
+    guest = Browser()
+    state = state_in(guest.post("/result", report=(io.BytesIO(report), "r.pdf")))
+    page = guest.post("/save", state=state)
+    assert b"Continue as guest" in page.data
+    assert b"Suggested study plan" in guest.post("/plan", state=state_in(page)).data
+    assert b"Continue as guest" in guest.get("/login").data
+
+
+def test_fast_pace_from_the_page(report):
+    user = Browser()
+    user.post("/signup", email="fast@example.com", password="long enough")
+    user.post("/result", report=(io.BytesIO(report), "r.pdf"))
+    page = user.post("/plan", action="pace", pace="fast", page="study")
+    assert b"Up to 18 credits a semester and 9 in summer" in page.data
+    page = user.post("/plan", action="settings", electives_term="Fall 2027", page="whatif")
+    assert b"Up to 18 credits" in page.data  # other choices don't undo the pace
+
+
+def test_getting_in_updates_the_progress_numbers(report):
+    user = Browser()
+    user.post("/signup", email="progress@example.com", password="long enough")
+    before = user.post("/result", report=(io.BytesIO(report), "r.pdf")).data
+    assert b"<strong>54%</strong>" in before and b"6 left" in before
+    waiting = user.post("/plan", action="add", code="FIN301", credits="3", term="Spring 2027", **{"for": "auto"}).data
+    assert b"<strong>54%</strong>" in waiting  # a waitlisted course doesn't count yet
+    added = waiting.decode().split("Courses you added")[1].split('name="id" value="')[1].split('"')[0]
+    inside = user.post("/plan", action="confirm", id=added).data
+    assert b"<strong>77%</strong>" in inside and b"3 left" in inside and b"4 in progress" in inside
+    assert b"<strong>54%</strong>" in user.post("/plan", action="unconfirm", id=added).data
+
+
+def member(report, email):
+    user = Browser()
+    user.post("/signup", email=email, password="long enough")
+    user.post("/result", report=(io.BytesIO(report), "r.pdf"))
+    return user
+
+
+def test_a_course_cannot_be_closed_all_year(report):
+    user = member(report, "closed@example.com")
+    page = user.post("/plan", action="skip", reason="season", id="FIN301#1", term="Fall 2027", page="study")
+    assert b"FIN301 never opens in fall" in page.data
+    page = user.post("/plan", action="skip", reason="season", id="FIN301#1", term="Spring 2028", page="study")
+    assert b"Undo that first" in page.data
+
+
+def test_reason_is_needed_and_shown(report):
+    user = member(report, "why@example.com")
+    assert b"Choose why" in user.post("/plan", action="skip", id="FIN301#1", term="Fall 2027", page="study").data
+    page = user.post("/plan", action="skip", reason="offered", id="FIN301#1", term="Fall 2027", page="study")
+    assert b"Moved FIN301 out of Fall 2027: not offered that semester" in page.data
+
+
+def test_time_conflict_moves_one_of_the_two(report):
+    user = member(report, "clash@example.com")
+    assert b"Choose which course" in user.post("/plan", action="skip", reason="conflict", id="FIN301#1", term="Fall 2027").data
+    page = user.post("/plan", action="skip", reason="conflict", id="FIN301#1", term="Fall 2027", page="study", **{"with": "Electives#1"})
+    assert page.data.count(b"time conflict with") == 1
+
+
+def test_time_conflict_moves_the_course_that_keeps_the_finish_date():
+    from app import skip_course
+    from minors import add_minor
+    from planner import make_categories
+    from schedule import DEFAULTS, make_semesters
+    from test_planner import CS, requirement
+    # MTH201 unlocks MTH305, so moving MTH201 would cost an extra semester.
+    reqs = [requirement("CSC243", 0, "CSC243"), requirement("MTH201"), requirement("CSC430"), requirement("MTH305")]
+    cats = make_categories({"areas": [{"name": "M", "note": "", "requirements": reqs}]}, CS)
+    options = {**DEFAULTS, "skips": [], "closed": [], "added": []}
+    form = {"id": "MTH201#1", "term": "Fall 2027", "reason": "conflict", "with": "CSC430#1"}
+    assert skip_course({"evaluation": {"graduate": False}}, cats, options, form) == ""
+    assert options["skips"] == [["CSC430#1", "Fall 2027", "time conflict with MTH201"]]
+    assert make_semesters(cats, 16, options, add_minor(cats, "")[0])[-1]["term"] == "Spring 2028"
+
+
+def test_saying_you_are_in_a_course_counts_it_right_away(report):
+    user = Browser()
+    user.post("/signup", email="in@example.com", password="long enough")
+    user.post("/result", report=(io.BytesIO(report), "r.pdf"))
+    page = user.post("/plan", action="add", kind="in", code="FIN301", credits="3", term="Spring 2027", page="completed", **{"for": "auto"})
+    assert b"<strong>77%</strong>" in page.data
+
+
+@pytest.fixture
+def outbox(monkeypatch):
+    sent = []
+    monkeypatch.setenv("GRADPATH_MAIL_USER", "app@example.com")
+    monkeypatch.setenv("GRADPATH_MAIL_PASSWORD", "x")
+    monkeypatch.setattr("mail.send", lambda to, subject, body: sent.append((to, body)))
+    return sent
+
+
+def test_reset_link_works_once(outbox):
+    Browser().post("/signup", email="forgot@example.com", password="old password")
+    browser = Browser()
+    known = browser.post("/forgot", email="FORGOT@example.com").data
+    assert outbox[0][0] == "forgot@example.com"
+    link = "/reset/" + outbox[0][1].split("/reset/")[1].split()[0]
+    assert b"Choose a new password" in browser.get(link).data
+    assert b"at least 8" in browser.post(link, password="short").data
+    browser.post(link, password="brand new one")
+    assert b"forgot@example.com" in browser.get("/account").data
+    assert b"already used" in Browser().get(link).data
+    assert b"email or password is wrong" in Browser().post("/login", email="forgot@example.com", password="old password").data
+    unknown = Browser().post("/forgot", email="nobody@example.com").data
+    assert len(outbox) == 1 and b"If that email has an account" in known and b"If that email has an account" in unknown
+
+
+def test_reset_is_limited_and_tampering_fails(outbox):
+    Browser().post("/signup", email="many@example.com", password="old password")
+    for _ in range(5):
+        Browser().post("/forgot", email="many@example.com")
+    assert len(outbox) == 3
+    assert b"expired or was already used" in Browser().get("/reset/WzEsMV0.fake.fake").data
+
+
+def test_only_the_owner_sees_suggestions(monkeypatch):
+    visitor = Browser()
+    assert b"We got it" in visitor.post("/suggestions", text="Add <b>dark mode</b>").data
+    assert b"dark mode" not in visitor.get("/suggestions").data
+    monkeypatch.setenv("GRADPATH_OWNER", "owner@example.com")
+    owner = Browser()
+    owner.post("/signup", email="owner@example.com", password="long enough")
+    assert b"Add &lt;b&gt;dark mode" in owner.get("/suggestions").data
+    assert b"Write your suggestion" in visitor.post("/suggestions", text=" ").data
