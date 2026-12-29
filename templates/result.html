@@ -31,6 +31,7 @@
 </nav>
 {% for text in get_flashed_messages() %}<p class="good" role="status">{{ text }}</p>{% endfor %}
 {% if not e.adds_up %}<p class="error">These don't add up to {{ e.total|cr }} credits, so check this page against your report.</p>{% endif %}
+{% if e.unread %}<p class="soon-text">LAU counts {% for u in e.unread %}{{ ", " if not loop.first }}{{ u.name }} ({{ u.credits|cr }} credits){% endfor %}, but we couldn't read the course on your report. We counted {{ "it" if e.unread|length == 1 else "them" }} the way LAU does.</p>{% endif %}
 
 
 <section class="page" id="progress">
