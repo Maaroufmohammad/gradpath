@@ -95,7 +95,7 @@ def test_every_minor_can_be_planned_completely():
         items, summary = add_minor(categories(), minor["name"])
         result = make_semesters(categories(), 15, options, items)
         assert sum(len(s["courses"]) for s in result) == len(items), minor["name"]
-        total = sum(c["credits"] for k in ("have", "shared", "extra") for c in summary[k])
+        total = sum(c["credits"] for k in ("have", "shared", "extra") for c in summary[k]) + summary["open"]
         assert total >= minor["total"], minor["name"]
 
 
@@ -184,3 +184,15 @@ def test_side_by_side_shows_both_plans():
     assert total("without") == len(LEFT) and total("with") == len(LEFT) + 6
     assert result["rows"][-1]["without"] is None  # the plan without the minor ends sooner
     assert side_by_side(categories(), "Nothing", 12, dict(DEFAULTS)) is None
+
+
+def test_new_minors_choose_courses_that_are_taught():
+    names = {m["name"] for m in MINORS}
+    assert {"Legal Studies", "Physics", "Translation", "Sociology"} <= names
+    summary = add_minor(categories(), "Legal Studies")[1]
+    chosen = {c["code"] for k in ("have", "shared", "extra") for c in summary[k]}
+    assert {"LEG201", "LEG202"} <= chosen and "POL334" not in chosen and not summary["not_taught"]
+    assert add_minor(categories(), "Gender Studies")[1]["not_taught"] == ["WOS311"]  # required, but not taught this year
+    assert add_minor(categories(), "Performing Arts")[1]["open"] == 6
+    chemistry = [c["code"] for c in add_minor(categories(), "Chemistry")[1]["extra"]]
+    assert {"CHM311", "CHM312"} <= set(chemistry)  # never a lab without its course
