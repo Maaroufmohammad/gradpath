@@ -1,14 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Suggestions · GradPath{% endblock %}
+{% block title %}{{ "Report an error" if report else "Suggestions" }} · GradPath{% endblock %}
 {% block content %}
-<h1>What should we add?</h1>
-<p class="lead">Tell us what's missing, wrong or confusing.</p>
+{% if report %}<h1>Report an error</h1>
+<p class="lead">Something wrong or not working? Tell us and we'll fix it.</p>
+{% else %}<h1>What should we add?</h1>
+<p class="lead">Tell us what's missing or confusing. Found a mistake? <a href="{{ url_for('suggestions', type='error') }}">Report an error</a></p>{% endif %}
 {% if sent %}<p class="good" role="status">Thank you! We got it.</p>{% endif %}
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-<form class="card" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
-  <label for="text">Your suggestion</label><textarea id="text" name="text" rows="5" maxlength="1000" required></textarea>
-  <p class="hint">It's anonymous. Don't include your ID or grades.</p>
+<form class="card report" method="post"><input type="hidden" name="csrf" value="{{ csrf }}">
+  {% if report %}<input type="hidden" name="type" value="error">
+  <label for="about">Where is it?</label><select id="about" name="about">{% for name in pages %}<option {{ "selected" if name == about }}>{{ name }}</option>{% endfor %}</select>{% endif %}
+  <label for="text">{{ "What's wrong?" if report else "Your suggestion" }}</label><textarea id="text" name="text" rows="5" maxlength="1000" required {% if report %}placeholder="For example: my major is Biology, and BIO321 shows as left but I passed it."{% endif %}>{{ text }}</textarea>
+  <p class="hint">It's anonymous, so we can't write back. Don't include your ID or grades.</p>
   <button class="primary">Send</button></form>
-{% if everything is not none %}<h2 class="part">All suggestions ({{ everything|length }})</h2>
+{% if everything is not none %}<h2 class="part">Everything sent ({{ everything|length }})</h2>
 <section class="group list">{% for s in everything %}<div class="row"><span>{{ s.text }} <span class="muted block">{{ s.at }}</span></span></div>{% else %}<p>None yet.</p>{% endfor %}</section>{% endif %}
 {% endblock %}

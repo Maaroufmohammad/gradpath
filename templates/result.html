@@ -110,7 +110,7 @@
     {% if s.over %}<p class="muted">This is over your credit limit.</p>{% endif %}
     {% if s.kind == "abroad" and not s.courses %}<p class="muted">Add your courses on the Study abroad page. They appear here once LAU accepts them.</p>{% endif %}
     {% if not s.courses and not s.kind %}<p class="muted">Nothing you need opens this semester.</p>{% endif %}
-    <ul>{% for x in s.courses %}<li><strong>{{ x.name }}{% if x.tag == "minor" %} <em>Minor</em>{% elif x.tag %} <em>{{ "Abroad" if x.tag == "abroad" else "Added" }}</em>{% endif %}</strong><span class="muted">{{ x.title or (x.credits|cr ~ " credits") }}</span>
+    <ul>{% for x in s.courses %}<li><strong>{{ x.name }}{% if x.tag == "minor" %} <em>Minor</em>{% elif x.tag %} <em>{{ "Abroad" if x.tag == "abroad" else "Added" }}</em>{% endif %}</strong><span class="muted">{{ x.title or (x.credits|cr ~ " credits") }}</span>{% if x.too_early %}<span class="error early">You need to pass {{ x.too_early|join(", ") }} first. Move this course to a later semester.</span>{% endif %}
       {% if x.tag not in ("abroad", "waitlist") %}<details class="why"><summary aria-label="Can't take {{ x.name }} in {{ s.term }}">Not this semester</summary>
         <form action="{{ url_for('change_plan') }}#study" method="post">{{ hidden("skip", "study") }}<input type="hidden" name="id" value="{{ x.id }}"><input type="hidden" name="term" value="{{ s.term }}">
           <label>Why?<select name="reason"><option value="conflict">Time conflict</option><option value="offered">Not offered this semester</option><option value="season">Never opens in {{ s.term.split()[0]|lower }}</option><option value="other">Other</option></select></label>
@@ -232,11 +232,11 @@
 {% if e.extra %}<p class="muted">Extra, not needed for your plan: {% for c in e.extra %}{{ c.code }}{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
 
 {% if current or e.failed %}<h2 class="part">Didn't pass a course?</h2>
-<p class="lead">Your plan assumes you pass your current courses. If you fail one, choose it here and it goes back into your study plan.</p>
+<p class="lead">Your plan assumes you pass your current courses. If you fail one, choose it here and it goes back into your study plan. So does any course you already booked that needs it.</p>
 <section class="group list">
-{% for f in e.failed %}<div class="row"><span><strong>{{ f.course.code }}</strong> {{ f.course.title }}</span><span class="tag no">Retake</span>
-  <form action="{{ url_for('change_plan') }}#completed" method="post">{{ hidden("unfailed", "completed") }}<input type="hidden" name="code" value="{{ f.course.code }}"><button aria-label="Undo {{ f.course.code }}">Undo</button></form></div>{% endfor %}
-{% if current %}<form class="count fail" action="{{ url_for('change_plan') }}#completed" method="post">{{ hidden("failed", "completed") }}<select name="code" aria-label="Course you didn't pass" required><option value="">Choose a course</option>{% for c in current %}<option value="{{ c.code }}">{{ c.code }} {{ c.title }}</option>{% endfor %}</select><button>I didn't pass it</button></form>{% endif %}
+{% for f in e.failed %}<div class="row"><span><strong>{{ f.course.code }}</strong> {{ f.course.title }} <span class="muted">{{ f.course.term }}</span></span><span class="tag no">{{ "Needs " ~ f.because ~ " first" if f.because else "Retake" }}</span>
+  {% if f.because not in e.failed|map(attribute="course.code") %}<form action="{{ url_for('change_plan') }}#completed" method="post">{{ hidden("unfailed", "completed") }}<input type="hidden" name="code" value="{{ f.course.code }}"><button aria-label="Undo {{ f.course.code }}">Undo</button></form>{% endif %}</div>{% endfor %}
+{% if current %}<form class="count fail" action="{{ url_for('change_plan') }}#completed" method="post">{{ hidden("failed", "completed") }}<select name="code" aria-label="Course you didn't pass" required><option value="">Choose a course</option>{% for c in current %}<option value="{{ c.code }}">{{ c.code }} {{ c.title }}, {{ c.term }}</option>{% endfor %}</select><button>I didn't pass it</button></form>{% endif %}
 </section>{% endif %}
 
 <h2 class="part">Add a course</h2>
@@ -262,6 +262,9 @@
     const id = pages.some((p) => "#" + p.id === location.hash) ? location.hash.slice(1) : "progress";
     pages.forEach((p) => p.classList.toggle("on", p.id === id));
     tabs.forEach((t) => t.hash === "#" + id ? t.setAttribute("aria-current", "page") : t.removeAttribute("aria-current"));
+    // The error form starts on the page the student was looking at.
+    const report = document.getElementById("report-error"), name = tabs.find((t) => t.hash === "#" + id);
+    if (report && name) report.href = report.href.split("&")[0] + "&about=" + encodeURIComponent(name.textContent);
     scrollTo(0, 0);
   }
   document.documentElement.classList.add("js");

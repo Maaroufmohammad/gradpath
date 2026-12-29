@@ -16,5 +16,6 @@
   </header>
   <main>{% block content %}{% endblock %}</main>
   <footer>Unofficial student project, not run by LAU. Confirm your plan with your advisor. <a href="{{ url_for('suggestions') }}">Suggest something</a></footer>
+  {% if request.endpoint != "suggestions" %}<a class="report-button" id="report-error" href="{{ url_for('suggestions', type='error') }}">Report an error</a>{% endif %}
 </body>
 </html>
