@@ -471,5 +471,12 @@ def too_large(_):
     return sorry("That file is too big. The limit is 5 MB.", 413)
 
 
+@app.errorhandler(404)
+@app.errorhandler(405)
+def wrong_address(_):
+    """Reopening a guest's page or mistyping an address goes to the saved plan, or home."""
+    return redirect(url_for("my_plan"))
+
+
 if __name__ == "__main__":
     app.run(use_reloader=True)
