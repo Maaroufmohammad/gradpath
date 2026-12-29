@@ -4,7 +4,7 @@ import sqlite3
 import accounts
 import pytest
 from app import app
-from test_evaluation import report  # noqa: F401  (the invented report)
+from test_evaluation import make_report, report  # noqa: F401  (the invented report)
 
 
 class Browser:
@@ -288,3 +288,39 @@ def test_completing_a_course_updates_everything(report):
     assert "I passed it" in user.post("/plan", action="unconfirm", id=added).data.decode()  # back to "I'm in"
     assert f"<h1>{after}% completed" in user.post("/plan", action="passed", id=added).data.decode()
     assert "already added FIN301" in user.post("/plan", action="add", code="FIN 301", credits="3", term="Fall 2027", **{"for": "auto"}).data.decode()
+
+
+def test_a_minor_named_on_the_report():
+    def upload(*choices):
+        return Browser().post("/result", report=(io.BytesIO(make_report(*choices)), "r.pdf")).data.decode()
+    page = upload("Economics")
+    assert "Minor progress" in page and "with a minor in Economics" in page
+    page = upload("Cybersecurity")
+    assert "have its courses" in page and "Minor progress" not in page
+    assert "Minor progress" not in upload()
+
+
+def test_cancelling_and_switching_a_minor():
+    user = member(None, "minor@example.com")
+    report = make_report("Economics", True)
+    page = user.post("/result", report=(io.BytesIO(report), "r.pdf")).data.decode()
+    assert all(f"<strong>{name} progress</strong>" in page for name in ("Major", "Minor", "Total"))
+    assert "What if I cancel it?" in page and 'aria-label="Switch to Mathematics"' in page and 'aria-label="Add ' not in page
+    page = user.post("/plan", action="compare", minor="Economics").data.decode()
+    assert "If you cancel Economics" in page and "ECO202 would stop counting" in page and "Without a minor" in page
+    page = user.post("/plan", action="compare", minor="Mathematics").data.decode()
+    assert "If you switch from Economics to Mathematics" in page
+    page = user.post("/plan", action="minor", minor="").data.decode()
+    assert "Took the minor in Economics out" in page and "Minor progress" not in page and "this plan leaves it out" in page
+    assert "Minor progress" not in user.post("/result", report=(io.BytesIO(report), "r.pdf")).data.decode()  # remembered
+    page = user.post("/plan", action="minor", minor="Economics").data.decode()
+    assert "Minor progress" in page
+    page = user.post("/plan", action="minor", minor="Mathematics").data.decode()
+    assert "Switched your minor from Economics to Mathematics" in page and page.count("<strong>Minor progress</strong>") == 1
+
+
+def test_no_minor_in_your_own_major(report):
+    user = member(report, "own@example.com")
+    page = user.post("/result", report=(io.BytesIO(report), "r.pdf")).data.decode()
+    assert 'aria-label="Add Business"' not in page and 'aria-label="Add Economics"' in page
+    assert "minor in your own major" in user.post("/plan", action="minor", minor="Business", page="whatif").data.decode()

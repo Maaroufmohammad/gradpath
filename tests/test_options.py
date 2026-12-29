@@ -1,8 +1,8 @@
 from datetime import date
 
-from minors import MINORS, add_minor, compare_minors, side_by_side
+from minors import MINORS, add_minor, compare_minors, find_minor, minor_choices, side_by_side
 from planner import make_categories
-from schedule import DEFAULTS, items_left, credit_limit, full_options, make_semesters, match_item, named_item, regular_semesters
+from schedule import DEFAULTS, items_left, credit_limit, full_options, make_semesters, match_item, named_item, regular_semesters, term_today
 from test_planner import CS, requirement
 
 LEFT = ["ENG202", "LAS212", "MTH305", "MTH312", "CSC430", "CSC380", "AI and Data Science", "Change Makers"]
@@ -100,7 +100,7 @@ def test_every_minor_can_be_planned_completely():
 
 
 def test_own_major_is_not_offered_as_a_minor():
-    names = {m["name"] for m in compare_minors(categories(), "BS in Computer Science", 16, dict(DEFAULTS))}
+    names = {m["name"] for m in compare_minors(categories(), minor_choices({"program": "BS in Computer Science"}), 16, dict(DEFAULTS))}
     assert "Computer Science" not in names and "Mathematics" in names
 
 
@@ -197,8 +197,8 @@ def test_side_by_side_shows_both_plans():
     result = side_by_side(categories(), "Psychology", 12, dict(DEFAULTS))
     def total(side):
         return sum(len(row[side]["courses"]) for row in result["rows"] if row[side])
-    assert total("without") == len(LEFT) and total("with") == len(LEFT) + 6
-    assert result["rows"][-1]["without"] is None  # the plan without the minor ends sooner
+    assert total("before") == len(LEFT) and total("after") == len(LEFT) + 6
+    assert result["rows"][-1]["before"] is None  # the plan without the minor ends sooner
     assert side_by_side(categories(), "Nothing", 12, dict(DEFAULTS)) is None
 
 
@@ -219,3 +219,24 @@ def test_change_makers_match_in_every_plan():
     assert match_item("LAS207", items) == match_item("LAS207H", items) == "Change Makers#1"
     assert match_item("LAS204", items) == ""
     assert named_item("change maker", items) is items[0] and named_item("LAS204", items) is None
+
+
+def test_report_names_of_minors():
+    assert find_minor("Political Science/Internat. Affairs") == "Political Science/International Affairs"
+    assert find_minor("Innovation & Entrepreneurship") == "Innovation and Entrepreneurship"
+    assert find_minor("Mathematics") == "Mathematics" and find_minor("Cybersecurity") == find_minor("") == ""
+
+
+def test_free_electives_can_count_for_a_minor():
+    reqs = [requirement(f"{n} Free Elective") for n in ("First", "Second", "Third", "Fourth", "Fifth")]
+    cats = make_categories({"areas": [{"name": "Free Electives", "note": "", "requirements": reqs}]}, CS)
+    items, summary = add_minor(cats, "Political Science/International Affairs")
+    assert sum(c["credits"] for c in summary["shared"]) == 9 and summary["extra_credits"] == 9  # 9 must be on top
+    assert len(items) == 5 + 3
+
+
+def test_a_new_student_with_no_courses_gets_a_plan():
+    assert term_today(date(2026, 12, 29)) == "Fall 2026" and term_today(date(2027, 1, 10)) == "Fall 2026"
+    assert term_today(date(2027, 3, 1)) == "Spring 2027" and term_today(date(2027, 7, 1)) == "Summer 2027"
+    cats = make_categories({"areas": [{"name": "Major", "note": "", "requirements": [requirement("CSC243")]}]}, CS)
+    assert make_semesters(cats, 16)
