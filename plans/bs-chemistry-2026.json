@@ -1,0 +1,160 @@
+{
+ "match": [
+  "BS",
+  "chemistry"
+ ],
+ "catalog": "2026–2027",
+ "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/bs-chemistry.php",
+ "courses": {
+  "CHM005": {
+   "title": "Preparatory Chemistry",
+   "when": "1F"
+  },
+  "CHM201": {
+   "title": "Chemical Principles",
+   "when": "1F"
+  },
+  "MTH201": {
+   "title": "Calculus III",
+   "when": "1F"
+  },
+  "ENG202": {
+   "title": "Advanced Academic English",
+   "when": "1F"
+  },
+  "BIO201": {
+   "title": "General Biology I",
+   "when": "1F"
+  },
+  "BIO201B": {
+   "title": "General Biology I Lab",
+   "when": "1F"
+  },
+  "CHM300": {
+   "title": "Qualitative and Quantitative Analysis Lab",
+   "when": "1S"
+  },
+  "CHM301": {
+   "title": "Analytical Chemistry",
+   "when": "1S"
+  },
+  "MTH304": {
+   "title": "Differential Equations",
+   "when": "1S"
+  },
+  "COM203": {
+   "title": "Art of Public Communication",
+   "when": "1S"
+  },
+  "BIO202": {
+   "title": "General Biology II",
+   "when": "1S"
+  },
+  "BIO202B": {
+   "title": "General Biology II Lab",
+   "when": "1S"
+  },
+  "CHM311": {
+   "title": "Organic Chemistry I",
+   "when": "2F"
+  },
+  "CHM313": {
+   "title": "Organic Chemistry I Lab",
+   "when": "2F"
+  },
+  "CHM330": {
+   "title": "Physical Chemistry I",
+   "when": "2F"
+  },
+  "MTH305": {
+   "title": "Probability and Statistics",
+   "when": "2F"
+  },
+  "PHY301": {
+   "title": "Classical Physics for Life Sciences",
+   "when": "2F"
+  },
+  "CHM302": {
+   "title": "Instrumental Analysis",
+   "when": "2S"
+  },
+  "CHM312": {
+   "title": "Organic Chemistry II",
+   "when": "2S"
+  },
+  "CHM314": {
+   "title": "Organic Chemistry II Lab",
+   "when": "2S"
+  },
+  "CHM332": {
+   "title": "Physical Chemistry II",
+   "when": "2S"
+  },
+  "CHM334": {
+   "title": "Physical Chemistry Lab",
+   "when": "2S"
+  },
+  "PHY201": {
+   "title": "Electricity and Magnetism",
+   "when": "2S"
+  },
+  "PHY201B": {
+   "title": "Electricity and Magnetism Lab",
+   "when": "2S"
+  },
+  "CHM350": {
+   "title": "Drug Discovery and Medicinal Chemistry I",
+   "when": "3F"
+  },
+  "CHM352": {
+   "title": "Method Validation and Quality Assurance",
+   "when": "3F"
+  },
+  "CHM421": {
+   "title": "Inorganic Chemistry I",
+   "when": "3F"
+  },
+  "CHM499R": {
+   "title": "Undergraduate Research",
+   "when": "3F"
+  },
+  "BCH300": {
+   "title": "Essentials of Biochemistry",
+   "when": "3F"
+  },
+  "CHM422": {
+   "title": "Inorganic Chemistry II",
+   "when": "3S"
+  },
+  "CHM427": {
+   "title": "Inorganic Chemistry Lab",
+   "when": "3S"
+  },
+  "CHM450": {
+   "title": "Drug Discovery and Medicinal Chemistry II",
+   "when": "3S"
+  },
+  "CHM351": {
+   "title": "Drug Discovery Lab",
+   "when": "3S"
+  }
+ },
+ "electives": {
+  "Artificial Intelligence": [
+   "1F"
+  ],
+  "Change Makers": [
+   "1M",
+   "3S"
+  ],
+  "Free Elective": [
+   "1M",
+   "3S"
+  ]
+ },
+ "starts": [
+  "Fall 2026",
+  "Spring 2027",
+  "Summer 2027"
+ ]
+}

@@ -1,0 +1,108 @@
+{
+ "match": [
+  "BA",
+  "journalism"
+ ],
+ "catalog": "2026–2027",
+ "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/ba-journalism.php",
+ "courses": {
+  "ENG009": {
+   "title": "Remedial English",
+   "when": "1F"
+  },
+  "JSC228": {
+   "title": "Arabic News Writing and Reporting",
+   "when": "1F"
+  },
+  "JSC220": {
+   "title": "News Writing and Reporting",
+   "when": "1S"
+  },
+  "JSC226": {
+   "title": "Multimedia Journalism Basics",
+   "when": "1S"
+  },
+  "ENG101": {
+   "title": "Academic English I",
+   "when": "1S"
+  },
+  "ENG102": {
+   "title": "Academic English II",
+   "when": "1M"
+  },
+  "JSC236": {
+   "title": "Advanced News Writing and Reporting",
+   "when": "2F"
+  },
+  "JSC328": {
+   "title": "Advanced Arabic News Writing and Reporting",
+   "when": "2F"
+  },
+  "JSC312": {
+   "title": "Media and Society",
+   "when": "2F"
+  },
+  "ENG202": {
+   "title": "Advanced Academic English",
+   "when": "2F"
+  },
+  "JSC314": {
+   "title": "Data and Society",
+   "when": "2S"
+  },
+  "JSC419": {
+   "title": "Media Law and Ethics",
+   "when": "2S"
+  },
+  "COM203": {
+   "title": "Art of Public Communication",
+   "when": "2S"
+  },
+  "JSC451": {
+   "title": "Media Research Methods",
+   "when": "3F"
+  },
+  "JSC499R": {
+   "title": "Undergraduate Research",
+   "when": "3S"
+  },
+  "JSC499P": {
+   "title": "Capstone Project",
+   "when": "3S"
+  }
+ },
+ "electives": {
+  "JSC General Elective": [
+   "1F",
+   "2F",
+   "2S",
+   "3F",
+   "3F",
+   "3S"
+  ],
+  "LAS Course": [
+   "1F",
+   "1F",
+   "1S",
+   "1S",
+   "2F",
+   "2S",
+   "3F",
+   "3S"
+  ],
+  "JSC Professional Elective": [
+   "2F",
+   "2S",
+   "3F"
+  ],
+  "Free Elective": [
+   "3S",
+   "3S"
+  ]
+ },
+ "starts": [
+  "Fall 2026",
+  "Spring 2027",
+  "Summer 2027"
+ ]
+}

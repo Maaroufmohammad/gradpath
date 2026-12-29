@@ -1,0 +1,123 @@
+{
+ "match": [
+  "BS",
+  "business",
+  "management"
+ ],
+ "catalog": "2026–2027",
+ "starts": [
+  "Fall 2026",
+  "Spring 2027",
+  "Summer 2027"
+ ],
+ "source": "https://sb.lau.edu.lb/files/study-plan-management-as-of-fall-2026.pdf",
+ "courses": {
+  "ACC203": {
+   "title": "Financial Accounting",
+   "when": "1F"
+  },
+  "MGT201": {
+   "title": "Foundations of Management and Entrepreneurship",
+   "when": "1F"
+  },
+  "ECO201": {
+   "title": "Microeconomics",
+   "when": "1F"
+  },
+  "MKT201": {
+   "title": "Contemporary Marketing",
+   "when": "1S"
+  },
+  "ECO202": {
+   "title": "Macroeconomics",
+   "when": "1S"
+  },
+  "QBA201": {
+   "title": "Statistics for Business Insights",
+   "when": "2F"
+  },
+  "ITM211": {
+   "title": "Information Systems and AI for Business",
+   "when": "2F"
+  },
+  "MGT338": {
+   "title": "Negotiation Workshop",
+   "when": "2F"
+  },
+  "MGT301": {
+   "title": "Organizational Behavior",
+   "when": "2F"
+  },
+  "MGT401": {
+   "title": "Project Management",
+   "when": "2F"
+  },
+  "BUS213": {
+   "title": "Business Law and Ethics",
+   "when": "2S"
+  },
+  "FIN301": {
+   "title": "Managerial Finance",
+   "when": "2S"
+  },
+  "BUS299": {
+   "title": "Civic and SDG Engagement",
+   "when": "2S"
+  },
+  "MGT411": {
+   "title": "Innovation, Entrepreneurship and Start-up Lab",
+   "when": "2S"
+  },
+  "MGT399": {
+   "title": "Management Internship or Practicum",
+   "when": "2M"
+  },
+  "OPM301": {
+   "title": "Operations and Production Management",
+   "when": "3F"
+  },
+  "MGT438": {
+   "title": "Leadership Workshop",
+   "when": "3F"
+  },
+  "MGT441": {
+   "title": "Human Resources Management",
+   "when": "3F"
+  },
+  "MGT420": {
+   "title": "Strategic Planning and Policy Formulation",
+   "when": "3S"
+  }
+ },
+ "electives": {
+  "LAS Core": [
+   "1F",
+   "1S"
+  ],
+  "LAS Elective": [
+   "1F",
+   "1S",
+   "2F",
+   "2S",
+   "3F",
+   "3S"
+  ],
+  "Business Elective": [
+   "1S",
+   "2S",
+   "3F",
+   "3S"
+  ],
+  "Free Elective": [
+   "3F",
+   "3S",
+   "3S"
+  ]
+ },
+ "not": [
+  "family",
+  "hospitality",
+  "information",
+  "international"
+ ]
+}

@@ -1,0 +1,377 @@
+{
+ "program": "BS in Computer Science",
+ "catalog": "2026–2027",
+ "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/bs-computer-science.php",
+ "categories": [
+  "English courses",
+  "Computer science courses",
+  "Computer science tracks",
+  "Math courses",
+  "Liberal arts courses",
+  "Science courses",
+  "Baccalaureate credits"
+ ],
+ "notes": {
+  "Computer science tracks": "You need one course from each of the three tracks, plus one more from any track. That last course decides your track."
+ },
+ "requirements": {
+  "ENG009 or Min.Eng Test Score": {
+   "category": "English courses"
+  },
+  "ENG101 or Min.Eng Test Score": {
+   "category": "English courses"
+  },
+  "ENG102 or Min.Eng Test Score": {
+   "category": "English courses"
+  },
+  "ENG202": {
+   "category": "English courses",
+   "title": "Advanced Academic English",
+   "when": [
+    "1F"
+   ],
+   "needs": [
+    "ENG102"
+   ]
+  },
+  "CSC243": {
+   "category": "Computer science courses",
+   "title": "Object Oriented Programming",
+   "when": [
+    "1F"
+   ]
+  },
+  "CSC243B": {
+   "category": "Computer science courses",
+   "title": "Object Oriented Programming Lab",
+   "when": [
+    "1F"
+   ]
+  },
+  "CSC244": {
+   "category": "Computer science courses",
+   "title": "Professional Computing Tools",
+   "when": [
+    "1S"
+   ]
+  },
+  "CSC245": {
+   "category": "Computer science courses",
+   "title": "Objects and Data Abstraction",
+   "when": [
+    "1S"
+   ],
+   "needs": [
+    "CSC243"
+   ]
+  },
+  "CSC245B": {
+   "category": "Computer science courses",
+   "title": "Objects and Data Abstraction Lab",
+   "when": [
+    "1S"
+   ],
+   "needs": [
+    "CSC243"
+   ]
+  },
+  "CSC300": {
+   "category": "Computer science courses",
+   "title": "Product Management and Entrepreneurship",
+   "when": [
+    "2F"
+   ]
+  },
+  "CSC310": {
+   "category": "Computer science courses",
+   "title": "Algorithms and Data Structures",
+   "when": [
+    "2F"
+   ],
+   "needs": [
+    "CSC245",
+    "MTH207"
+   ]
+  },
+  "CSC320": {
+   "category": "Computer science courses",
+   "title": "Computer Organization",
+   "when": [
+    "1S"
+   ]
+  },
+  "CSC326": {
+   "category": "Computer science courses",
+   "title": "Operating Systems",
+   "when": [
+    "2F"
+   ],
+   "needs": [
+    "CSC245",
+    "CSC320"
+   ]
+  },
+  "CSC375": {
+   "category": "Computer science courses",
+   "title": "Database Management Systems",
+   "when": [
+    "2F"
+   ],
+   "needs": [
+    "CSC245",
+    "MTH207"
+   ]
+  },
+  "CSC380": {
+   "category": "Computer science courses",
+   "title": "Theory of Computation",
+   "when": [
+    "3F"
+   ],
+   "needs": [
+    "CSC310",
+    "MTH207"
+   ]
+  },
+  "CSC430": {
+   "category": "Computer science courses",
+   "title": "Computer Networks",
+   "when": [
+    "3S"
+   ],
+   "needs": [
+    "CSC320"
+   ]
+  },
+  "CSC447": {
+   "category": "Computer science courses",
+   "title": "Parallel Programming",
+   "when": [
+    "3F"
+   ],
+   "needs": [
+    "CSC245",
+    "CSC326"
+   ]
+  },
+  "CSC490": {
+   "category": "Computer science courses",
+   "title": "Software Engineering",
+   "when": [
+    "2S"
+   ]
+  },
+  "CSC491": {
+   "category": "Computer science courses",
+   "title": "Professional Experience",
+   "when": [
+    "2S"
+   ]
+  },
+  "CSC598 or CSC599": {
+   "category": "Computer science courses",
+   "title": "Undergraduate Research or Capstone Project",
+   "when": [
+    "3F"
+   ],
+   "needs": [
+    "ENG202",
+    "LAS212"
+   ]
+  },
+  "AI and Data Science": {
+   "category": "Computer science tracks",
+   "title": "One course from this track",
+   "when": [
+    "3F"
+   ],
+   "needs": [
+    "CSC310"
+   ],
+   "options": {
+    "CSC460": "Artificial Intelligence",
+    "CSC461": "Intro to Machine Learning",
+    "CSC462": "Fundamentals of Deep Learning",
+    "CSC463": "Intro to Data Science",
+    "CSC464": "Deep Learning for NLP",
+    "CSC465": "Agentic AI",
+    "CSC468": "Startup Studio"
+   }
+  },
+  "Security and Networks": {
+   "category": "Computer science tracks",
+   "title": "One course from this track",
+   "when": [
+    "3F"
+   ],
+   "needs": [
+    "CSC326"
+   ],
+   "options": {
+    "CSC433": "Cloud Computing",
+    "CSC435": "Computer Security",
+    "CSC437": "Networks Security",
+    "CSC438": "Blockchain Systems",
+    "CSC468": "Startup Studio",
+    "CYS330": "Secure Software Development (2 cr)",
+    "CYS430": "Cybersecurity Law and Ethics (1 cr)",
+    "CYS432": "Penetration Testing"
+   }
+  },
+  "Software Development": {
+   "category": "Computer science tracks",
+   "title": "One course from this track",
+   "when": [
+    "2S"
+   ],
+   "needs": [
+    "CSC245"
+   ],
+   "options": {
+    "CSC431": "Mobile Applications",
+    "CSC443": "Web Programming",
+    "CSC446": "Systems Programming",
+    "CSC458": "Game Programming",
+    "CSC468": "Startup Studio"
+   }
+  },
+  "Any Track Elective": {
+   "category": "Computer science tracks",
+   "title": "One more course from any track above",
+   "when": [
+    "3S"
+   ],
+   "needs": [
+    "CSC310",
+    "CSC326"
+   ]
+  },
+  "MTH201": {
+   "category": "Math courses",
+   "title": "Calculus III",
+   "when": [
+    "1F"
+   ]
+  },
+  "MTH207": {
+   "category": "Math courses",
+   "title": "Discrete Structures I",
+   "when": [
+    "1F"
+   ]
+  },
+  "MTH305": {
+   "category": "Math courses",
+   "title": "Probability and Statistics",
+   "when": [
+    "2S"
+   ],
+   "needs": [
+    "MTH201"
+   ]
+  },
+  "MTH312": {
+   "category": "Math courses",
+   "title": "Applied Linear Algebra",
+   "when": [
+    "2S"
+   ]
+  },
+  "MATH Elective level 300 and above": {
+   "category": "Math courses",
+   "title": "One math course numbered 300 or above",
+   "when": [
+    "3S"
+   ],
+   "needs": [
+    "MTH201"
+   ],
+   "options": {
+    "MTH303": "Numerical Methods",
+    "MTH304": "Differential Equations",
+    "MTH306": "Non-Linear Dynamics and Chaos",
+    "MTH308": "Number Theory",
+    "MTH311": "Abstract Algebra",
+    "MTH498": "Topics in Mathematics"
+   }
+  },
+  "LAS212": {
+   "category": "Liberal arts courses",
+   "title": "Communication in the Age of AI",
+   "when": [
+    "1S"
+   ],
+   "needs": [
+    "ENG102"
+   ]
+  },
+  "LAS204": {
+   "category": "Liberal arts courses",
+   "title": "Technology, Ethics and the Global Society",
+   "when": [
+    "2F"
+   ]
+  },
+  "Artificial Intelligence": {
+   "category": "Liberal arts courses",
+   "title": "AI course",
+   "when": [
+    "1F"
+   ],
+   "options": {
+    "LAS211": "Prompting the Future with AI"
+   }
+  },
+  "Change Makers": {
+   "category": "Liberal arts courses",
+   "title": "Courses about real-world issues",
+   "when": [
+    "1S",
+    "2F",
+    "3S"
+   ],
+   "options": {
+    "LAS201": "Water Security",
+    "LAS203": "Sustainable Energy",
+    "LAS206": "Minds and Machines",
+    "LAS202": "Sustainable Food Systems",
+    "LAS205": "Digital Cultures",
+    "LAS207": "Migration Studies",
+    "LAS208": "Wellbeing Matters",
+    "LAS209": "Doing Gender",
+    "LAS210": "Poverty and Human Development",
+    "LAS217": "Voices of Change",
+    "LAS301": "Debating Sustainability",
+    "LAS302": "Inquiry for Innovation",
+    "LAS303": "Visual Activism",
+    "LAS304": "Energy and Environmental Policy"
+   }
+  },
+  "LASCZ' Humanities and Arts": {
+   "category": "Liberal arts courses",
+   "title": "One arts or humanities course",
+   "when": [
+    "3S"
+   ]
+  },
+  "BIO209 or CHM209": {
+   "category": "Science courses",
+   "title": "Biology or Chemistry for Computer Science",
+   "when": [
+    "2S"
+   ]
+  },
+  "BACC II": {
+   "category": "Baccalaureate credits"
+  }
+ },
+ "match": [
+  "BS",
+  "computer science"
+ ],
+ "starts": [
+  "Fall 2026",
+  "Spring 2027",
+  "Summer 2027"
+ ]
+}

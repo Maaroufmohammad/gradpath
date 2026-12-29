@@ -1,0 +1,141 @@
+{
+ "match": [
+  "BS",
+  "biology"
+ ],
+ "catalog": "2026–2027",
+ "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/bs-biology.php",
+ "courses": {
+  "BIO201": {
+   "title": "General Biology I",
+   "when": "1F"
+  },
+  "BIO201B": {
+   "title": "General Biology I Lab",
+   "when": "1F"
+  },
+  "ENG202": {
+   "title": "Advanced Academic English",
+   "when": "1F"
+  },
+  "CHM005": {
+   "title": "Preparatory Chemistry",
+   "when": "1F"
+  },
+  "CHM201": {
+   "title": "Chemical Principles",
+   "when": "1F"
+  },
+  "STA205": {
+   "title": "Biostatistics",
+   "when": "1F"
+  },
+  "BIO202": {
+   "title": "General Biology II",
+   "when": "1S"
+  },
+  "BIO202B": {
+   "title": "General Biology II Lab",
+   "when": "1S"
+  },
+  "COM203": {
+   "title": "Art of Public Communication",
+   "when": "1S"
+  },
+  "PHY301": {
+   "title": "Classical Physics for Life Sciences",
+   "when": "1S"
+  },
+  "PHY302": {
+   "title": "Classical Physics for Life Sciences Lab",
+   "when": "1S"
+  },
+  "BIO321": {
+   "title": "Genetics",
+   "when": "2F"
+  },
+  "BIO322": {
+   "title": "Genetics Lab",
+   "when": "2F"
+  },
+  "CHM311": {
+   "title": "Organic Chemistry I",
+   "when": "2F"
+  },
+  "CHM313": {
+   "title": "Organic Chemistry I Lab",
+   "when": "2F"
+  },
+  "PHY305": {
+   "title": "Modern Physics for Life Sciences",
+   "when": "2F"
+  },
+  "PHY306": {
+   "title": "Modern Physics for Life Sciences Lab",
+   "when": "2F"
+  },
+  "BCH301": {
+   "title": "Introduction to Biochemistry",
+   "when": "2S"
+  },
+  "BIO345": {
+   "title": "Cell and Molecular Biology",
+   "when": "2S"
+  },
+  "BIO345B": {
+   "title": "Cell and Molecular Biology Lab",
+   "when": "2S"
+  },
+  "CHM312": {
+   "title": "Organic Chemistry II",
+   "when": "2S"
+  },
+  "CHM314": {
+   "title": "Organic Chemistry II Lab",
+   "when": "2S"
+  },
+  "BIO499P": {
+   "title": "Senior Study",
+   "when": "3F"
+  },
+  "BIO499R": {
+   "title": "Senior Study",
+   "when": "3F"
+  },
+  "BIO311": {
+   "title": "Microbiology",
+   "when": "3S"
+  },
+  "BIO312": {
+   "title": "Microbiology Lab",
+   "when": "3S"
+  },
+  "BIO331": {
+   "title": "Ecology",
+   "when": "3S"
+  }
+ },
+ "electives": {
+  "LAS Elective": [
+   "1F",
+   "1S",
+   "1M",
+   "1M",
+   "2F",
+   "2S",
+   "3F",
+   "3S"
+  ],
+  "Biology Elective": [
+   "3F",
+   "3F",
+   "3F",
+   "3S"
+  ]
+ },
+ "starts": [
+  "Fall 2026",
+  "Spring 2027",
+  "Summer 2027"
+ ]
+}

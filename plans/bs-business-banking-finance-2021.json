@@ -1,0 +1,128 @@
+{
+ "match": [
+  "BS",
+  "business",
+  "banking"
+ ],
+ "catalog": "study plan",
+ "starts": [
+  "Fall 2021",
+  "Spring 2022",
+  "Summer 2022",
+  "Fall 2022",
+  "Spring 2023",
+  "Summer 2023",
+  "Fall 2023",
+  "Spring 2024",
+  "Summer 2024",
+  "Fall 2024",
+  "Spring 2025",
+  "Summer 2025",
+  "Fall 2025",
+  "Spring 2026",
+  "Summer 2026",
+  "Fall 2026",
+  "Spring 2027",
+  "Summer 2027"
+ ],
+ "source": "https://sb.lau.edu.lb/academics/programs/bs-business/banking-finance.php",
+ "courses": {
+  "ACC203": {
+   "title": "Financial Accounting",
+   "when": "1F"
+  },
+  "MGT201": {
+   "title": "Introduction to Management",
+   "when": "1F"
+  },
+  "ECO201": {
+   "title": "Microeconomics",
+   "when": "1F"
+  },
+  "ACC204": {
+   "title": "Managerial Accounting",
+   "when": "1S"
+  },
+  "MKT201": {
+   "title": "Introduction to Marketing",
+   "when": "1S"
+  },
+  "ECO202": {
+   "title": "Macroeconomics",
+   "when": "1S"
+  },
+  "BUS299": {
+   "title": "Civic Engagement",
+   "when": "1S"
+  },
+  "FIN301": {
+   "title": "Managerial Finance",
+   "when": "2F"
+  },
+  "ITM211": {
+   "title": "Information Technology",
+   "when": "2F"
+  },
+  "FIN302": {
+   "title": "Financial Institutions and Markets",
+   "when": "2F"
+  },
+  "QBA201": {
+   "title": "Managerial Statistics",
+   "when": "2F"
+  },
+  "BUS213": {
+   "title": "Business Law and Ethics",
+   "when": "2S"
+  },
+  "FIN311": {
+   "title": "Banking Operations",
+   "when": "2S"
+  },
+  "FIN405": {
+   "title": "Investment Analysis",
+   "when": "3F"
+  },
+  "OPM301": {
+   "title": "Operations and Production Management",
+   "when": "3F"
+  },
+  "FIN413": {
+   "title": "Corporate Finance",
+   "when": "3F"
+  },
+  "MGT420": {
+   "title": "Strategic Planning and Policy Formulation",
+   "when": "3S"
+  },
+  "FIN408": {
+   "title": "Financial Modeling and Business Valuation",
+   "when": "3S"
+  }
+ },
+ "electives": {
+  "LAS Core": [
+   "1F",
+   "1S"
+  ],
+  "LAS Elective": [
+   "1F",
+   "2F",
+   "2S",
+   "2S",
+   "3F",
+   "3S"
+  ],
+  "Free Elective": [
+   "1S",
+   "2S",
+   "3S"
+  ],
+  "Business Elective": [
+   "2S",
+   "3F",
+   "3S",
+   "3S"
+  ]
+ }
+}

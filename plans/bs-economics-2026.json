@@ -1,0 +1,107 @@
+{
+ "match": [
+  "BS",
+  "economics"
+ ],
+ "catalog": "2026 study plan",
+ "starts": [
+  "Fall 2026",
+  "Spring 2027",
+  "Summer 2027"
+ ],
+ "source": "https://sb.lau.edu.lb/images/Study%20Plan-BS%20in%20Economics%20starting%20Fall%202026.pdf",
+ "courses": {
+  "ECO201": {
+   "title": "Microeconomics",
+   "when": "1Y"
+  },
+  "ECO202": {
+   "title": "Macroeconomics",
+   "when": "1Y"
+  },
+  "ACC203": {
+   "title": "Financial Accounting",
+   "when": "1Y"
+  },
+  "QBA201": {
+   "title": "Managerial Statistics",
+   "when": "1Y"
+  },
+  "ITM201": {
+   "title": "Computer Programming",
+   "when": "1Y"
+  },
+  "BDA211": {
+   "title": "Introduction to Applied Data Analytics",
+   "when": "1Y"
+  },
+  "ENG202": {
+   "title": "Advanced Academic English",
+   "when": "1Y"
+  },
+  "COM203": {
+   "title": "Art of Public Communication",
+   "when": "1Y"
+  },
+  "ECO304": {
+   "title": "Mathematical Methods for Economics",
+   "when": "2Y"
+  },
+  "ECO305": {
+   "title": "Intermediate Microeconomics",
+   "when": "2Y"
+  },
+  "ECO306": {
+   "title": "Intermediate Macroeconomics",
+   "when": "2Y"
+  },
+  "ECO332": {
+   "title": "Introductory Econometrics",
+   "when": "2Y"
+  },
+  "FIN301": {
+   "title": "Managerial Finance",
+   "when": "2Y"
+  },
+  "ECO340": {
+   "title": "Economics of Organizations and Management",
+   "when": "3Y"
+  },
+  "ECO346": {
+   "title": "Foundations of Political Economy",
+   "when": "3Y"
+  },
+  "ECO344": {
+   "title": "Economics, Ethics and Philosophy",
+   "when": "3Y"
+  },
+  "ECO311": {
+   "title": "Economic Development",
+   "when": "3Y"
+  },
+  "ECO333": {
+   "title": "Comparative Economic Systems",
+   "when": "3Y"
+  },
+  "ECO335": {
+   "title": "International Economics",
+   "when": "3Y"
+  }
+ },
+ "electives": {
+  "LAS Elective": [
+   "1Y",
+   "2Y",
+   "3Y"
+  ],
+  "Free Elective": [
+   "1Y",
+   "2Y",
+   "3Y"
+  ],
+  "Economics Elective": [
+   "2Y",
+   "3Y"
+  ]
+ }
+}

@@ -1,0 +1,145 @@
+{
+ "match": [
+  "BS",
+  "computer science"
+ ],
+ "catalog": "2025–2026",
+ "starts": [
+  "Fall 2025",
+  "Spring 2026",
+  "Summer 2026"
+ ],
+ "source": "https://catalog.lau.edu.lb/2025-2026/undergraduate/programs/bs-computer-science.php",
+ "courses": {
+  "CSC243": {
+   "title": "Object Oriented Programming",
+   "when": "1F"
+  },
+  "CSC243B": {
+   "title": "Object Oriented Programming Lab",
+   "when": "1F"
+  },
+  "ENG202": {
+   "title": "Advanced Academic English",
+   "when": "1F"
+  },
+  "MTH207": {
+   "title": "Discrete Structures I",
+   "when": "1F"
+  },
+  "MTH201": {
+   "title": "Calculus III",
+   "when": "1F"
+  },
+  "CSC245": {
+   "title": "Objects and Data Abstraction",
+   "when": "1S"
+  },
+  "CSC245B": {
+   "title": "Objects and Data Abstraction Lab",
+   "when": "1S"
+  },
+  "CSC320": {
+   "title": "Computer Organization",
+   "when": "1S"
+  },
+  "CSC322": {
+   "title": "Computer Organization Lab",
+   "when": "1S"
+  },
+  "COM203": {
+   "title": "Art of Public Communication",
+   "when": "1S"
+  },
+  "CSC310": {
+   "title": "Algorithms and Data Structures",
+   "when": "2F"
+  },
+  "CSC310B": {
+   "title": "Algorithms and Data Structures Lab",
+   "when": "2F"
+  },
+  "CSC375": {
+   "title": "Database Management Systems",
+   "when": "2F"
+  },
+  "CSC326": {
+   "title": "Operating Systems",
+   "when": "2F"
+  },
+  "LAS204": {
+   "title": "Technology, Ethics and the Global Society",
+   "when": "2F"
+  },
+  "MTH305": {
+   "title": "Probability and Statistics",
+   "when": "2S"
+  },
+  "CSC490": {
+   "title": "Software Engineering",
+   "when": "2S"
+  },
+  "MTH301": {
+   "title": "Linear Algebra",
+   "when": "2S"
+  },
+  "MTH312": {
+   "title": "Applied Linear Algebra",
+   "when": "2S"
+  },
+  "BIO209": {
+   "title": "Basic Biology for Computer Science",
+   "when": "2S"
+  },
+  "CHM209": {
+   "title": "Essentials of Chemistry for Computer Science",
+   "when": "2S"
+  },
+  "CSC491": {
+   "title": "Professional Experience",
+   "when": "2S"
+  },
+  "CSC598": {
+   "title": "Undergraduate Research",
+   "when": "3F"
+  },
+  "CSC599": {
+   "title": "Capstone Project",
+   "when": "3F"
+  },
+  "CSC447": {
+   "title": "Parallel Programming",
+   "when": "3F"
+  },
+  "CSC380": {
+   "title": "Theory of Computation",
+   "when": "3F"
+  },
+  "CSC430": {
+   "title": "Computer Networks",
+   "when": "3S"
+  }
+ },
+ "electives": {
+  "Change Makers": [
+   "1F",
+   "1S",
+   "2F",
+   "3S"
+  ],
+  "Track Elective": [
+   "2S",
+   "3F"
+  ],
+  "Technical Elective": [
+   "3F",
+   "3S"
+  ],
+  "LAS Elective": [
+   "3S"
+  ],
+  "Math Elective": [
+   "3S"
+  ]
+ }
+}

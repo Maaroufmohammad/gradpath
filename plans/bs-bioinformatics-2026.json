@@ -1,0 +1,141 @@
+{
+ "match": [
+  "BS",
+  "bioinformatics"
+ ],
+ "catalog": "2026–2027",
+ "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/bs-bioinformatics.php",
+ "courses": {
+  "BIO201": {
+   "title": "General Biology I",
+   "when": "1F"
+  },
+  "BIO201B": {
+   "title": "General Biology I Lab",
+   "when": "1F"
+  },
+  "ENG202": {
+   "title": "Advanced Academic English",
+   "when": "1F"
+  },
+  "CHM005": {
+   "title": "Preparatory Chemistry",
+   "when": "1F"
+  },
+  "MTH201": {
+   "title": "Calculus III",
+   "when": "1F"
+  },
+  "BIF243": {
+   "title": "Introduction to Object-Oriented Programming",
+   "when": "1F"
+  },
+  "BIF243B": {
+   "title": "Introduction to Object-Oriented Programming Lab",
+   "when": "1F"
+  },
+  "BIO202": {
+   "title": "General Biology II",
+   "when": "1S"
+  },
+  "BIO202B": {
+   "title": "General Biology II Lab",
+   "when": "1S"
+  },
+  "COM203": {
+   "title": "Art of Public Communication",
+   "when": "1S"
+  },
+  "MTH207": {
+   "title": "Discrete Structures I",
+   "when": "1S"
+  },
+  "BIF245": {
+   "title": "Objects and Data Abstraction",
+   "when": "1S"
+  },
+  "BIF245B": {
+   "title": "Objects and Data Abstraction Lab",
+   "when": "1S"
+  },
+  "BIF415": {
+   "title": "",
+   "when": "1S"
+  },
+  "BIO321": {
+   "title": "Genetics",
+   "when": "2F"
+  },
+  "BIO322": {
+   "title": "Genetics Lab",
+   "when": "2F"
+  },
+  "PHY301": {
+   "title": "Classical Physics for Life Sciences",
+   "when": "2F"
+  },
+  "CHM311": {
+   "title": "Organic Chemistry I",
+   "when": "2F"
+  },
+  "BIF310": {
+   "title": "Algorithms and Data Structures",
+   "when": "2F"
+  },
+  "BIF310B": {
+   "title": "Algorithms and Data Structures Lab",
+   "when": "2F"
+  },
+  "BCH301": {
+   "title": "Introduction to Biochemistry",
+   "when": "2S"
+  },
+  "CHM312": {
+   "title": "Organic Chemistry II",
+   "when": "2S"
+  },
+  "BIF205": {
+   "title": "",
+   "when": "2S"
+  },
+  "BIF244": {
+   "title": "Introduction to Script Programming",
+   "when": "2S"
+  },
+  "BIF345": {
+   "title": "Cell and Molecular Biology",
+   "when": "3F"
+  },
+  "BIF375": {
+   "title": "Database Management Systems",
+   "when": "3F"
+  },
+  "BIF524": {
+   "title": "Data Mining",
+   "when": "3F"
+  },
+  "BIF599": {
+   "title": "Capstone Project",
+   "when": "3S"
+  }
+ },
+ "electives": {
+  "LAS Elective": [
+   "1M",
+   "2F",
+   "2S",
+   "3S",
+   "3S"
+  ],
+  "Bioinformatics Elective": [
+   "3F",
+   "3F",
+   "3S"
+  ]
+ },
+ "starts": [
+  "Fall 2026",
+  "Spring 2027",
+  "Summer 2027"
+ ]
+}

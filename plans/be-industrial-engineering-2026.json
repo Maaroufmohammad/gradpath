@@ -1,0 +1,191 @@
+{
+ "match": [
+  "BE",
+  "industrial"
+ ],
+ "catalog": "2026–2027",
+ "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/be-industrial-engineering.php",
+ "courses": {
+  "COE212": {
+   "title": "Engineering Programming",
+   "when": "1F"
+  },
+  "ENG202": {
+   "title": "Advanced Academic English",
+   "when": "1F"
+  },
+  "GNE212": {
+   "title": "Engineering Mechanics",
+   "when": "1F"
+  },
+  "MEE211": {
+   "title": "Engineering Graphics",
+   "when": "1F"
+  },
+  "MTH201": {
+   "title": "Calculus III",
+   "when": "1F"
+  },
+  "ELE305": {
+   "title": "Introduction to Electrical Engineering",
+   "when": "1S"
+  },
+  "MTH206": {
+   "title": "Calculus IV",
+   "when": "1S"
+  },
+  "GNE331": {
+   "title": "Probability and Statistics",
+   "when": "1S"
+  },
+  "GNE333": {
+   "title": "Engineering Analysis",
+   "when": "1S"
+  },
+  "MTH304": {
+   "title": "Differential Equations",
+   "when": "1M"
+  },
+  "INE307": {
+   "title": "Introduction to Deterministic OR Models",
+   "when": "2F"
+  },
+  "INE212": {
+   "title": "Computer Applications in INE",
+   "when": "2F"
+  },
+  "MEE321": {
+   "title": "Material Properties and Processes",
+   "when": "2F"
+  },
+  "GNE303": {
+   "title": "Engineering Ethics",
+   "when": "2F"
+  },
+  "INE308": {
+   "title": "Introduction to Stochastic OR Models",
+   "when": "2S"
+  },
+  "INE320": {
+   "title": "Engineering Economy I",
+   "when": "2S"
+  },
+  "INE346": {
+   "title": "Production Systems I",
+   "when": "2S"
+  },
+  "INE362": {
+   "title": "Manufacturing Processes",
+   "when": "2S"
+  },
+  "INE363": {
+   "title": "Manufacturing Lab",
+   "when": "2S"
+  },
+  "LAS212": {
+   "title": "Communication in the Age of AI",
+   "when": "2M"
+  },
+  "GNE301": {
+   "title": "Professional Communication",
+   "when": "2M"
+  },
+  "INE340": {
+   "title": "Advanced Statistics",
+   "when": "3F"
+  },
+  "INE442": {
+   "title": "Quality Control",
+   "when": "3F"
+  },
+  "INE446": {
+   "title": "Production Systems II",
+   "when": "3F"
+  },
+  "INE450": {
+   "title": "Simulation",
+   "when": "3F"
+  },
+  "INE451": {
+   "title": "Simulation Lab",
+   "when": "3F"
+  },
+  "INE428": {
+   "title": "Project Management",
+   "when": "3S"
+  },
+  "INE438": {
+   "title": "Facilities Planning and Logistics",
+   "when": "3S"
+  },
+  "MEE401": {
+   "title": "Energy Systems",
+   "when": "3S"
+  },
+  "INE498": {
+   "title": "Professional Experience",
+   "when": "3M"
+  },
+  "INE416": {
+   "title": "Ergonomics",
+   "when": "4F"
+  },
+  "INE417": {
+   "title": "Ergonomics Lab",
+   "when": "4F"
+  },
+  "INE591": {
+   "title": "Project I",
+   "when": "4F"
+  },
+  "INE593": {
+   "title": "Capstone Engineering Design",
+   "when": "4F"
+  },
+  "INE491": {
+   "title": "Seminar on Contemporary Issues",
+   "when": "4S"
+  },
+  "INE592": {
+   "title": "Project II",
+   "when": "4S"
+  }
+ },
+ "electives": {
+  "LAS Elective": [
+   "1F",
+   "1S",
+   "1M",
+   "2M"
+  ],
+  "Science Elective": [
+   "1M"
+  ],
+  "SOE Signature Course": [
+   "2F",
+   "3S"
+  ],
+  "Engineering Elective": [
+   "2F",
+   "2S"
+  ],
+  "Technical Elective": [
+   "3F",
+   "3S",
+   "4F",
+   "4F",
+   "4F",
+   "4S",
+   "4S",
+   "4S"
+  ],
+  "SDG Restricted Elective": [
+   "3S"
+  ]
+ },
+ "starts": [
+  "Fall 2026",
+  "Spring 2027",
+  "Summer 2027"
+ ]
+}
