@@ -245,3 +245,17 @@ def test_only_the_owner_sees_suggestions(monkeypatch):
     owner.post("/signup", email="owner@example.com", password="long enough")
     assert b"Add &lt;b&gt;dark mode" in owner.get("/suggestions").data
     assert b"Write your suggestion" in visitor.post("/suggestions", text=" ").data
+
+
+def test_wrong_addresses_go_home():
+    guest = Browser()
+    for path in ("/result", "/save", "/nothing-here"):
+        page = guest.get(path)
+        assert page.status_code == 200 and b"Continue as guest" in page.data
+
+
+def test_abroad_without_a_semester_says_what_is_missing(report):
+    guest = Browser()
+    page = guest.post("/result", report=(io.BytesIO(report), "r.pdf"))
+    page = guest.post("/plan", action="abroad", university="Made Up University", country="Spain", state=state_in(page))
+    assert b"Choose a semester too" in page.data
