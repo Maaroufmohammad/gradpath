@@ -102,3 +102,7 @@ button.small { font-size:13px; font-weight:400; padding:2px 0; } .kind { margin:
 .fail { flex-wrap:wrap; padding:4px 0; } .fail select { flex:1 1 200px; min-width:0; } .fail button { white-space:nowrap; }
 .list > .fail:first-child { border:0; }
 .how { margin:0 0 20px; padding-left:22px; } .how li { margin-bottom:6px; }
+.early { display:block; margin:6px 0; padding:6px 10px; font-size:14px; }
+.report-button { position:fixed; right:20px; bottom:20px; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:999px; padding:10px 18px; font-size:14px; font-weight:600; text-decoration:none; box-shadow:0 2px 8px rgba(30,58,47,.15); } .report-button:hover { border-color:var(--green); }
+footer { padding-bottom:88px; } .report select { display:block; width:100%; max-width:320px; margin-bottom:16px; padding:9px 12px; font:inherit; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:8px; }
+@media print { .report-button { display:none; } }
