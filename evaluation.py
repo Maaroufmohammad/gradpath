@@ -97,6 +97,7 @@ def _requirement(cells):
         "need": float(credits.group(1)) if credits else _number(cells["need_credits"]),
         "met": cells["met"] == "Yes",
         "stars": stars,
+        "pending": not course and cells["grade"].startswith("In Progress"),  # taking a course we can't read
         "courses": [course] if course else [],
     }
 
@@ -130,6 +131,8 @@ def _read_areas(pages, scale=1):
                 area["requirements"].append(_requirement(cells))
             elif last and not cells["met"] and _course(cells):
                 last["courses"].append(_course(cells))
+            elif last and not cells["met"] and cells["grade"].startswith("In Progress"):
+                last["pending"] = True
             elif last and not area["notes"] and cells["rule"] and not any(
                     v for k, v in cells.items() if k != "rule"):
                 last["name"] += " " + cells["rule"]  # a long rule on two lines
@@ -177,6 +180,38 @@ def _count(area):
         area[key] = sum(r[key] for r in area["requirements"])
     order = {"left": 0, "progress": 1, "done": 2}
     area["requirements"].sort(key=lambda r: order[r["state"]])
+
+
+def _fill(areas, gap):
+    """LAU can mark something as met while printing its course in a way we can't read, like a transferred one.
+    Those credits still count, so add them back, up to what's missing from the report's total."""
+    unread = []
+
+    def add(area, req, credits, status):
+        req[status] += credits
+        area[status] += credits
+        if req["state"] == "done" and status == "progress":
+            req["state"] = "progress"
+
+    for area in areas:
+        for req in area["requirements"]:
+            short = min(gap, req["need"] - req["done"] - req["progress"]) if req["met"] else 0
+            if short > 0:
+                gap -= short
+                status = "progress" if req["pending"] else "done"
+                add(area, req, short, status)
+                unread.append({"name": req["name"], "credits": short, "status": status})
+    for area in areas:
+        # LAU calls the whole area complete, but one of its rules doesn't say how many credits it's worth.
+        short = min(gap, area["required"] - area["done"] - area["progress"] - area["left"]) if not area["gap"] else 0
+        for req in (r for r in area["requirements"] if r["met"] and not r["need"]):
+            for status in ("done", "progress"):
+                credits = min(short, sum(c["credits"] for c in req["courses"] if c["status"] == status))
+                if credits > 0:
+                    req["need"] += credits
+                    add(area, req, credits, status)
+                    short, gap = short - credits, gap - credits
+    return unread
 
 
 def _is_minor(area, minor, program):
@@ -282,6 +317,7 @@ def read_evaluation(file):
     program, minor = find(r"Program : (.*?) Campus :") or "Your program", find(r"Minor : (.*?) ?Results as of")
     minors = [a for a in areas if _is_minor(a, minor, program)]
     areas = [a for a in areas if a not in minors]
+    unread = _fill(areas, total - sum(a[key] for a in areas for key in ("done", "progress", "left")))
     minor_plan = _read_minor(minors, minor) if minors else None
     minor_courses = {c["code"]: c for a in minors for r in a["requirements"] for c in r["courses"]
                      if c["status"] != "failed"}
@@ -299,6 +335,7 @@ def read_evaluation(file):
         "areas": sorted(counted, key=lambda a: not a["left"]),
         "extra": [c for a in areas for r in a["requirements"] if not r["need"] and r["met"]
                   for c in r["courses"] if c["credits"]],
+        "unread": unread,  # credits LAU counts for courses we couldn't read
         "failed": [],  # current courses the student says they didn't pass
         "min_semesters": find(r"minimum requirement is (\d+) regular"),
     }
