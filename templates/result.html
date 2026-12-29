@@ -137,10 +137,11 @@
 <tbody>{% for row in comparison.rows %}<tr><th scope="row">{{ row.term }}</th><td>{{ half(row.without) }}</td><td>{{ half(row["with"]) }}</td></tr>{% endfor %}</tbody></table></div>
 <form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("minor", "whatif") }}{% if minor and minor.name == comparison.name %}<button name="minor" value="">Remove this minor from my plan</button>{% else %}<button class="primary" name="minor" value="{{ comparison.name }}">Add this minor to my plan</button>{% endif %}</form>
 </section>{% endif %}
-<section class="group scroll"><table class="sums"><thead><tr><th>Minor</th><th>Extra credits</th><th>You finish in</th><th></th></tr></thead>
-<tbody>{% for m in minors %}<tr><td>{{ m.name }}<span class="muted block">{% if m.have %}You have {{ m.have|map(attribute="code")|join(", ") }}. {% endif %}{% if m.shared %}Your degree can cover {{ m.shared|map(attribute="code")|join(", ") }}.{% endif %}</span></td><td>{{ m.extra_credits|cr }}</td><td>{{ m.finish }}</td>
+<p class="find" hidden><label for="find-minor">Find a minor</label><input id="find-minor" type="search" placeholder="Type its name" autocomplete="off"></p>
+<section class="group scroll"><table class="sums" id="minor-list"><thead><tr><th>Minor</th><th>Extra credits</th><th>You finish in</th><th></th></tr></thead>
+<tbody>{% for m in minors %}<tr><td>{{ m.name }}<span class="muted block">{% if m.have %}You have {{ m.have|map(attribute="code")|join(", ") }}. {% endif %}{% if m.shared %}Your degree can cover {{ m.shared|map(attribute="code")|join(", ") }}. {% endif %}{% if m.before %}You'd also need {{ m.before|join(", ") }} first. {% endif %}{% if m.not_taught %}LAU isn't teaching {{ m.not_taught|join(", ") }} this year. {% endif %}{% if m.open %}LAU doesn't list {{ m.open }} of its credits, so ask your advisor.{% endif %}</span></td><td>{{ m.extra_credits|cr }}</td><td>{{ m.finish }}</td>
   <td><form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("minor", "whatif") }}{% if minor and minor.name == m.name %}<button name="minor" value="" aria-label="Remove {{ m.name }}">Remove</button>{% else %}<button name="minor" value="{{ m.name }}" aria-label="Add {{ m.name }}">Add</button>{% endif %}</form><form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("compare", "whatif") }}<button name="minor" value="{{ m.name }}" data-go="compare" aria-label="Compare {{ m.name }}">Compare</button></form></td></tr>{% endfor %}</tbody></table></section>
-<p class="hint">At least 9 credits of a minor must be outside your program. GradPath picks courses for you to get the lowest number, so your real choices may differ. Not every LAU minor is here yet.{% if minor %} <a href="{{ minor.source }}">See LAU's page for {{ minor.name }}</a>.{% endif %}</p>
+<p class="hint">At least 9 credits of a minor must be outside your program. GradPath picks courses for you to get the lowest number, so your real choices may differ. {% for m in not_ready %}<a href="{{ m.source }}">{{ m.name }}</a> isn't here because {{ m.why }}. {% endfor %}{% if minor %} <a href="{{ minor.source }}">See LAU's page for {{ minor.name }}</a>.{% endif %}</p>
 {% endif %}
 <a class="wide-button go" href="#study">Generate new study plan</a>
 </section>
@@ -235,6 +236,14 @@
     reason.onchange = show;
     show();
   });
+  // Hides the minors that don't match what the student types.
+  const find = document.getElementById("find-minor");
+  if (find) {
+    find.parentElement.hidden = false;
+    find.oninput = () => document.querySelectorAll("#minor-list tbody tr").forEach((row) => {
+      row.hidden = !row.cells[0].firstChild.textContent.toLowerCase().includes(find.value.trim().toLowerCase());
+    });
+  }
   addEventListener("hashchange", open);
   open();
   // After a change, stay where the student was instead of jumping to the top.
