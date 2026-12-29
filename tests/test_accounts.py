@@ -262,11 +262,29 @@ def test_abroad_without_a_semester_says_what_is_missing(report):
     assert b"Choose a semester too" in page.data
 
 
-def test_an_unmatched_course_says_so_and_can_be_matched(report):
+def test_an_unmatched_course_asks_what_it_counts_as(report):
     user = member(report, "extra@example.com")
     user.post("/result", report=(io.BytesIO(report), "r.pdf"))
-    page = user.post("/plan", action="add", code="XYZ201", credits="3", term="Spring 2027", kind="in", **{"for": "auto"}).data.decode()
-    assert "XYZ201 doesn&#39;t match anything left" in page and "<strong>54%</strong>" in page
+    course = dict(action="add", code="XYZ201", credits="3", term="Spring 2027", kind="in", page="completed")
+    page = user.post("/plan", **course, **{"for": "auto"}).data.decode()
+    assert "tell what XYZ201 counts as" in page and 'value="XYZ201"' in page and "Courses you added" not in page
+    page = user.post("/plan", **course, **{"for": ""}).data.decode()  # the student says it's extra
     added = page.split("Courses you added")[1].split('name="id" value="')[1].split('"')[0]
+    assert "<strong>54%</strong>" in page
     page = user.post("/plan", action="count_as", id=added, **{"for": "FIN301#1"}).data
     assert b"<strong>77%</strong>" in page and b"counts as FIN301" in page
+
+
+def test_completing_a_course_updates_everything(report):
+    user = member(report, "done@example.com")
+    before = user.post("/result", report=(io.BytesIO(report), "r.pdf")).data.decode()
+    percent = before.split("% completed</h1>")[0].split("<h1>")[-1]
+    page = user.post("/plan", action="add", code="FIN301", credits="3", kind="done", page="completed", **{"for": "auto"}).data.decode()
+    after = page.split("% completed</h1>")[0].split("<h1>")[-1]
+    assert int(after) > int(percent) and f"completed {after}%. It was {percent}%" in page
+    study = page.split('id="study">')[1].split('id="whatif">')[0]
+    assert "FIN301" not in study and '<option value="FIN301#1">' not in page
+    added = page.split("Courses you added")[1].split('name="id" value="')[1].split('"')[0]
+    assert "I passed it" in user.post("/plan", action="unconfirm", id=added).data.decode()  # back to "I'm in"
+    assert f"<h1>{after}% completed" in user.post("/plan", action="passed", id=added).data.decode()
+    assert "already added FIN301" in user.post("/plan", action="add", code="FIN 301", credits="3", term="Fall 2027", **{"for": "auto"}).data.decode()

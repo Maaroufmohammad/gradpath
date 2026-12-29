@@ -2,7 +2,7 @@ from datetime import date
 
 from minors import MINORS, add_minor, compare_minors, side_by_side
 from planner import make_categories
-from schedule import DEFAULTS, items_left, credit_limit, full_options, make_semesters, match_item, regular_semesters
+from schedule import DEFAULTS, items_left, credit_limit, full_options, make_semesters, match_item, named_item, regular_semesters
 from test_planner import CS, requirement
 
 LEFT = ["ENG202", "LAS212", "MTH305", "MTH312", "CSC430", "CSC380", "AI and Data Science", "Change Makers"]
@@ -212,3 +212,10 @@ def test_new_minors_choose_courses_that_are_taught():
     assert add_minor(categories(), "Performing Arts")[1]["open"] == 6
     chemistry = [c["code"] for c in add_minor(categories(), "Chemistry")[1]["extra"]]
     assert {"CHM311", "CHM312"} <= set(chemistry)  # never a lab without its course
+
+
+def test_change_makers_match_in_every_plan():
+    items = [{"id": "Change Makers#1", "name": "Change Makers", "title": "", "codes": [], "options": {}}]
+    assert match_item("LAS207", items) == match_item("LAS207H", items) == "Change Makers#1"
+    assert match_item("LAS204", items) == ""
+    assert named_item("change maker", items) is items[0] and named_item("LAS204", items) is None
