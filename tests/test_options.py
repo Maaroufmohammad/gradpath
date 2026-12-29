@@ -240,3 +240,34 @@ def test_a_new_student_with_no_courses_gets_a_plan():
     assert term_today(date(2027, 3, 1)) == "Spring 2027" and term_today(date(2027, 7, 1)) == "Summer 2027"
     cats = make_categories({"areas": [{"name": "Major", "note": "", "requirements": [requirement("CSC243")]}]}, CS)
     assert make_semesters(cats, 16)
+
+
+def test_failing_a_course_holds_back_what_needs_it():
+    from copy import deepcopy
+
+    from evaluation import fail_course
+    def now(name, code):
+        return {**requirement(name, 0, code, term="Spring 2027"), "retake": []}
+    reqs = [now("MTH201", "MTH201"), now("AI and Data Science", "CSC460"), requirement("MTH305"), requirement("CSC464X or CSC464Y")]
+    for r in reqs[:2]:
+        r["state"], r["progress"], r["done"], r["courses"][0]["status"] = "progress", 3, 0, "progress"
+    e = {"areas": [{"name": "Major", "note": "", "requirements": reqs, "done": 0, "progress": 6, "left": 6}],
+         "done": 0, "progress": 6, "left": 6, "total": 12, "failed": []}
+
+    def terms(evaluation, needs=(), added=()):
+        cats = make_categories(evaluation, CS)
+        items = [{**i, "needs": list(needs) if "464" in i["name"] else i["needs"]} for i in items_left(cats)]
+        return {c["name"]: (s["term"], c) for s in make_semesters(cats, 16, {"added": list(added)}, items) for c in s["courses"]}
+    assert terms(e)["MTH305"][0] == "Fall 2027"
+    failed = deepcopy(e)
+    fail_course(failed, "MTH201")
+    after = terms(failed)
+    assert after["MTH201"][0] == "Fall 2027" and after["MTH305"][0] == "Spring 2028"
+    # A failed elective that something needs is retaken as that same course.
+    fail_course(failed, "CSC460")
+    after = terms(failed, needs=["CSC460"])
+    assert after["AI and Data Science"][1]["codes"] == ["CSC460"] and after["AI and Data Science"][0] == "Fall 2027"
+    assert after["CSC464X or CSC464Y"][0] == "Spring 2028"
+    # A course the student placed too early gets a warning.
+    early = terms(failed, added=[{**added("MTH305", "Fall 2027", replaces="MTH305#1"), "rejected": False}])["MTH305"][1]
+    assert early["too_early"] == ["MTH201"]

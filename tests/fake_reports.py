@@ -36,17 +36,22 @@ def split(code):
 
 
 def make(plan="bs-economics-2026", seed=0, done=0.4, progress=0.1, minor=None, minor_taken=(), free=6, extra=(), scale=1.0,
-         phone=False, failing=0.0, graduate=False, start=None, minor_total=False):
+         phone=False, failing=0.0, booked=None, graduate=False, start=None, minor_total=False):
     """Returns (PDF, what the reader should find). `minor` is None, "named" or "listed"."""
     pick, data = random.Random(seed), PLANS[plan]
     program, major = PROGRAMS[plan]
     extra = [c for c in extra if c not in data["courses"]]  # LAU never leaves a needed course as extra
+    terms = {}
     rows, expect = [], {"done": 0, "progress": 0, "left": 0}
     for code, info in data["courses"].items():
         roll, credits = pick.random(), 1 if code[-1] in "BL" else 3
         state = "done" if roll < done else "progress" if roll < done + progress else "left"
         state = dict(minor_taken).get(code, state) if minor == "listed" else state  # LAU counts a shared course for both
         state = "failed" if state == "left" and pick.random() < failing else state
+        terms[code] = "Fall 2026" if state != "progress" or pick.random() < 0.3 else "Spring 2027"
+        if code in (booked or {}):  # {course: semester it's in, or "F"}
+            state = "failed" if booked[code] == "F" else "progress"
+            terms[code] = "Fall 2026" if state == "failed" else booked[code]
         expect["left" if state == "failed" else state] += credits
         rows.append((code, info["title"], credits, state))
     choices = [("Change Makers", 6), ("Free Elective", free)] if free else [("Change Makers", 6)]
@@ -99,7 +104,7 @@ def make(plan="bs-economics-2026", seed=0, done=0.4, progress=0.1, minor=None, m
         subject, number = split(code)
         left = (subject, number, f"{credits:.2f}") if need else ("", "", "-")
         taken = ("", "", "", "", "-", "") if state == "left" else (
-            "Spring 2027" if state == "progress" else "Fall 2026", subject, number, title[:26], f"{credits:.2f}",
+            terms[code], subject, number, title[:26], f"{credits:.2f}",
             {"done": "A", "failed": pick.choice(["F", "W", "D"])}.get(state, "In Progress"))
         row("No" if state in ("left", "failed") else "Yes", rule, *left, *taken)
 

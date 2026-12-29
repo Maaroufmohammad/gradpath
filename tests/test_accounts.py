@@ -245,7 +245,7 @@ def test_only_the_owner_sees_suggestions(monkeypatch):
     owner = Browser()
     owner.post("/signup", email="owner@example.com", password="long enough")
     assert b"Add &lt;b&gt;dark mode" in owner.get("/suggestions").data
-    assert b"Write your suggestion" in visitor.post("/suggestions", text=" ").data
+    assert b"Write a few words" in visitor.post("/suggestions", text=" ").data
 
 
 def test_wrong_addresses_go_home():
@@ -324,3 +324,42 @@ def test_no_minor_in_your_own_major(report):
     page = user.post("/result", report=(io.BytesIO(report), "r.pdf")).data.decode()
     assert 'aria-label="Add Business"' not in page and 'aria-label="Add Economics"' in page
     assert "minor in your own major" in user.post("/plan", action="minor", minor="Business", page="whatif").data.decode()
+
+
+def test_reporting_an_error(monkeypatch):
+    monkeypatch.setenv("GRADPATH_OWNER", "boss2@example.com")
+    visitor = Browser()
+    assert b"report-error" in visitor.get("/").data
+    page = visitor.get("/suggestions?type=error&about=Study%20plan").data
+    assert b"<h1>Report an error</h1>" in page and b"<option selected>Study plan</option>" in page
+    assert b"We got it" in visitor.post("/suggestions", type="error", about="Study plan", text="ENG202 shows twice").data
+    visitor.post("/suggestions", type="error", about="<b>x</b>", text="Another one")
+    kept = visitor.post("/suggestions", type="error", about="Study plan", text="x" * 1001).data
+    assert b"under 1,000" in kept and b"xxxx" in kept
+    owner = Browser()
+    owner.post("/signup", email="boss2@example.com", password="long enough")
+    page = owner.get("/suggestions").data
+    assert b"[Error: Study plan] ENG202 shows twice" in page and b"[Error: Something else] Another one" in page
+
+
+def test_failing_a_course_also_drops_what_was_booked_after_it():
+    from fake_reports import make
+    booked = {"ECO201": "Fall 2026", "ECO305": "Spring 2027", "ECO202": "Spring 2027"}
+    pdf = make("bs-economics-2026", 1, done=0, progress=0, booked=booked)[0]
+    needs = {"ECO305": ["ECO201"]}
+    import schedule
+    old = {c: schedule.PREREQUISITES.get(c) for c in needs}
+    schedule.PREREQUISITES.update(needs)
+    try:
+        user = member(None, "booked@example.com")
+        assert "9 in progress" in user.post("/result", report=(io.BytesIO(pdf), "r.pdf")).data.decode()
+        page = user.post("/plan", action="failed", code="ECO201").data.decode()
+        assert "take ECO305 yet, because it needs ECO201" in page and "3 in progress" in page and "Needs ECO201 first" in page
+        assert "9 in progress" in user.post("/plan", action="unfailed", code="ECO201").data.decode()
+        # The same thing when the F is already on the report.
+        pdf = make("bs-economics-2026", 1, done=0, progress=0, booked={**booked, "ECO201": "F"})[0]
+        page = user.post("/result", report=(io.BytesIO(pdf), "r.pdf")).data.decode()
+        assert "take ECO305 yet, because it needs ECO201" in page and "3 in progress" in page
+    finally:
+        for code, value in old.items():
+            schedule.PREREQUISITES.pop(code) if value is None else schedule.PREREQUISITES.update({code: value})

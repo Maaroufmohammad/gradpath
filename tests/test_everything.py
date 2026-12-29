@@ -8,7 +8,7 @@ import pytest
 from app import count_progress, signer
 from fake_reports import PROGRAMS, make
 from minors import MINORS, add_minor, minor_choices, own_minor
-from planner import COREQUISITES, PREREQUISITES, find_plan, make_categories
+from planner import COREQUISITES, EITHER, PREREQUISITES, find_plan, make_categories
 from schedule import (credit_limit, current_term, full_options, items_left, is_lab_of, make_semesters, taken_codes, term_key,
                       upcoming_terms)
 from test_accounts import Browser, state_in
@@ -30,6 +30,12 @@ def check(state, trail):
     for f in e["failed"]:
         assert f["course"]["code"] not in taken_codes(cats), where
     assert e["done"] + e["progress"] + e["left"] == e["total"], where
+
+    # No booked course still counts if it needs one that was failed in an earlier semester.
+    failed = {f["course"]["code"]: f["course"]["term"] for f in e["failed"] if not f["because"]}
+    for c in (c for cat in cats for r in cat["requirements"] for c in r["courses"] if c["status"] == "progress"):
+        for need in PREREQUISITES.get(c["code"], []):
+            assert need not in failed or need in taken_codes(cats) or term_key(c["term"]) <= term_key(failed[need]) or need in EITHER, where
 
     # Minors: one at most, never the student's own major.
     assert (minor is None) == (options["minor"] == ""), where
