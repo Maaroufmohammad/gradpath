@@ -93,4 +93,12 @@ button.small { font-size:13px; font-weight:400; padding:2px 0; } .kind { margin:
 .find label { display: block; margin-bottom: 6px; font-weight: 600; font-size: 14px; }
 .find input { width: 100%; max-width: 320px; padding: 9px 12px; font: inherit; background: #fff; border: 1px solid #d5dbd6; border-radius: 8px; }
 .find[hidden] { display: none; }
-.count { display:flex; gap:6px; } .count select { font:inherit; max-width:170px; border:1px solid var(--line); border-radius:8px; padding:6px 8px; background:#fff; }
+.count { display:flex; gap:6px; } .count select { font:inherit; max-width:min(100%,360px); border:1px solid var(--line); border-radius:8px; padding:6px 8px; background:#fff; }
+.circles { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; } .circles .group { display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; margin:0; padding:24px 16px; }
+.circles .ring { flex:0 0 132px; width:132px; height:132px; } .circles p { margin:4px 0 0; } .circles + p { margin-top:12px; }
+.mine { display:flex; justify-content:space-between; align-items:center; gap:16px; flex-wrap:wrap; } .mine p { margin:0; }
+@media (max-width:640px) { .circles { grid-template-columns:1fr; } .circles .group { flex-direction:row; text-align:left; } .circles .ring { flex-basis:104px; width:104px; height:104px; } }
+.upload { margin:0 0 16px; }
+.fail { flex-wrap:wrap; padding:4px 0; } .fail select { flex:1 1 200px; min-width:0; } .fail button { white-space:nowrap; }
+.list > .fail:first-child { border:0; }
+.how { margin:0 0 20px; padding-left:22px; } .how li { margin-bottom:6px; }
