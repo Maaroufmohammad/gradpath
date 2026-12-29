@@ -1,19 +1,21 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>See what's left in your degree</h1>
-<p class="lead">Upload your LAU Degree Evaluation Report and see every requirement you still need. Made for every major, including master's.</p>
+<p class="lead">Upload your LAU degree evaluation and see every requirement you still need. Made for every major, including master's.</p>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 {% if saved %}<p><a href="{{ url_for('my_plan') }}">Open my saved plan</a>, or upload a newer report to update it.</p>{% endif %}
 <form class="card" action="{{ url_for('result') }}" method="post" enctype="multipart/form-data">
   <input type="hidden" name="csrf" value="{{ csrf }}">
-  <label for="report">Degree Evaluation Report (PDF)</label>
+  <p class="upload"><strong>Upload your CAPP degree evaluation from the LAU Portal, as a PDF.</strong></p>
+  <ol class="how"><li>Log in to the LAU Portal and open <strong>My Courses</strong>.</li><li>Go to <strong>CAPP Degree</strong> and open your degree evaluation.</li><li>Save it as a PDF, with every page. On a computer, press Ctrl+P (Cmd+P on a Mac). On a phone, use Share, then Print.</li></ol>
+  <label for="report">Your CAPP degree evaluation (PDF)</label>
   <input id="report" name="report" type="file" accept="application/pdf,.pdf">
   <button class="primary">{{ "Show what's left" if user else "Continue as guest" }}</button>
   {% if not user %}<span class="or">or <a href="{{ url_for('signup_page') }}">create an account</a> to save your plan. <a href="{{ url_for('login_page') }}">Log in</a></span>{% endif %}
-  <p class="hint">Open your Degree Evaluation Report on Banner, press Ctrl+P and choose Save as PDF.</p>
+  <p class="hint">Not your transcript. The file can have any name.</p>
 </form>
 <section class="note">
   <h2>Your privacy</h2>
-  <p>Your file is never saved, and we never keep your name, ID, GPA or grades. If you create an account, we save your email, a protected password, your courses and your plan. You can delete it all any time.</p>
+  <p>Your file is never saved, and we never keep your name, ID, GPA or grades, only whether you still need to retake a course. If you create an account, we save your email, a protected password, your courses and your plan. You can delete it all any time.</p>
 </section>
 {% endblock %}

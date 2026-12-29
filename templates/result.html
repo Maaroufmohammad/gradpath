@@ -2,29 +2,30 @@
 {% macro hidden(action, page) %}<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="state" value="{{ state }}"><input type="hidden" name="action" value="{{ action }}"><input type="hidden" name="page" value="{{ page }}">{% endmacro %}
 {% block title %}My plan · GradPath{% endblock %}
 {% block content %}
+{% set t = progress.total %}
 {% set around = 339.292 %}
 {% macro added_list(kind, title, page) %}{% set mine = o.added|selectattr("kind", "equalto", kind)|list %}{% if mine %}
 <section class="group list"><h3>{{ title }}</h3>
-{% for a in mine %}{% set state_name = "Not accepted" if a.rejected else "Completed" if a.done else ("Accepted" if kind == "abroad" else "I'm in") if a.confirmed else ("Waiting for LAU" if kind == "abroad" else "Waitlisted") %}<div class="row">
-  <span><strong>{{ a.code }}</strong> {{ a.title }} <span class="muted">{{ a.term ~ ", " if not a.done }}{{ a.credits|cr }} credits{{ ", " ~ (a.ects|cr) ~ " ECTS" if a.ects }}, {{ "counts as " ~ labels.get(a["for"], a["for"].split("#")[0]) if a["for"] else "extra" }}</span></span>
+{% for a in mine %}{% set state_name = ("Not accepted" if kind == "abroad" else "Failed, retake it") if a.rejected else "Completed" if a.done else ("Accepted" if kind == "abroad" else "I'm in") if a.confirmed else ("Waiting for LAU" if kind == "abroad" else "Waitlisted") %}<div class="row">
+  <span><strong>{{ a.code }}</strong> {{ a.title }} <span class="muted">{{ a.term ~ ", " if not a.done }}{{ a.credits|cr }} credits{{ ", " ~ (a.ects|cr) ~ " ECTS" if a.ects }}, {{ "counts as " ~ labels.get(a["for"], a["for"].split("#")[0]) if a["for"] else "counts for your minor" if minor and a.code in minor.codes else "extra" }}</span></span>
   <span class="tag {{ 'done' if a.confirmed else 'no' if a.rejected else 'progress' }}">{{ state_name }}</span>
-  {% if a.done or a.rejected %}{% set choices = [("unconfirm", "Undo")] %}{% elif a.confirmed %}{% set choices = [("passed", "I passed it"), ("unconfirm", "Undo")] %}{% elif kind == "abroad" %}{% set choices = [("confirm", "LAU accepted it"), ("reject", "Not accepted")] %}{% else %}{% set choices = [("confirm", "I got in")] %}{% endif %}
-  {% if kind == "waitlist" and not a["for"] and left_items %}<form class="count" action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden("count_as", page) }}<input type="hidden" name="id" value="{{ a.id }}"><select name="for" aria-label="What {{ a.code }} counts as" required><option value="">Counts as…</option>{% for i in left_items %}<option value="{{ i.id }}">{{ i.label }}</option>{% endfor %}</select><button>Save</button></form>{% endif %}
+  {% if a.done or a.rejected %}{% set choices = [("unconfirm", "Undo")] %}{% elif a.confirmed %}{% set choices = [("passed", "I passed it"), ("reject", "I failed it"), ("unconfirm", "Undo")] %}{% elif kind == "abroad" %}{% set choices = [("confirm", "LAU accepted it"), ("reject", "Not accepted")] %}{% else %}{% set choices = [("confirm", "I got in")] %}{% endif %}
+  {% if kind == "waitlist" and not a["for"] and left_items and not (minor and a.code in minor.codes) %}<form class="count" action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden("count_as", page) }}<input type="hidden" name="id" value="{{ a.id }}"><select name="for" aria-label="What {{ a.code }} counts as" required><option value="">Counts as…</option>{% for i in left_items %}<option value="{{ i.id }}">{{ i.label }}</option>{% endfor %}</select><button>Save</button></form>{% endif %}
   {% for action, text in choices %}<form action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden(action, page) }}<input type="hidden" name="id" value="{{ a.id }}"><button>{{ text }}</button></form>{% endfor %}
   <form action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden("remove", page) }}<input type="hidden" name="id" value="{{ a.id }}"><button class="link" aria-label="Remove {{ a.code }}">Remove</button></form>
 </div>{% endfor %}
 </section>{% endif %}{% endmacro %}
-{% macro ring() %}
-  <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="{{ percent }}% completed">
+{% macro ring(p, word) %}
+  <svg class="ring" viewBox="0 0 120 120" role="img" aria-label="{{ p.percent }}% {{ word }}">
     <g transform="rotate(-90 60 60)">
       <circle class="base" cx="60" cy="60" r="54"/>
-      <circle class="soon" cx="60" cy="60" r="54" stroke-dasharray="{{ around * (e.done + e.progress) / e.total }} {{ around }}"/>
-      <circle class="now" cx="60" cy="60" r="54" stroke-dasharray="{{ around * e.done / e.total }} {{ around }}"/>
+      <circle class="soon" cx="60" cy="60" r="54" stroke-dasharray="{{ around * (p.done + p.progress) / p.total }} {{ around }}"/>
+      <circle class="now" cx="60" cy="60" r="54" stroke-dasharray="{{ around * p.done / p.total }} {{ around }}"/>
     </g>
-    <text x="60" y="64">{{ percent }}%</text><text class="small" x="60" y="81">completed!</text>
+    <text x="60" y="64">{{ p.percent }}%</text><text class="small" x="60" y="81">{{ word }}</text>
   </svg>
 {% endmacro %}
-{% macro numbers() %}<ul class="legend"><li><i class="b-done"></i>{{ e.done|cr }} completed</li><li><i class="b-prog"></i>{{ e.progress|cr }} in progress</li><li><i></i>{{ e.left|cr }} left</li></ul>{% endmacro %}
+{% macro numbers() %}<ul class="legend"><li><i class="b-done"></i>{{ t.done|cr }} completed</li><li><i class="b-prog"></i>{{ t.progress|cr }} in progress</li><li><i></i>{{ t.left|cr }} left</li></ul>{% endmacro %}
 <nav class="tabs" aria-label="Your degree">
   <a href="#progress">Progress</a><a href="#left">What's left</a><a href="#study">Study plan</a><a href="#whatif">What if</a><a href="#abroad">Study abroad</a><a href="#completed">Completed / In progress</a>
 </nav>
@@ -33,32 +34,41 @@
 
 
 <section class="page" id="progress">
-  <div class="hero big">{{ ring() }}
-    <div><h1>{{ percent }}% completed</h1>
+  <div class="hero big">{{ ring(t, "completed!") }}
+    <div><h1>{{ percent }}% completed{{ " in total" if progress.minor }}</h1>
     <p class="lead">{{ e.program }}{% if e.start %}, {{ curriculum }} curriculum ({{ e.start }}){% endif %}.</p>
-    {% if e.progress %}<p class="soon-text"><strong>{{ soon }}%</strong> once you pass the courses you're in, up from {{ percent }}%</p>{% endif %}
+    {% if own_minor and not (minor and minor.name == own_minor) %}<p class="muted">Your report lists a minor in {{ own_minor }}, but this plan {{ "switches it to " ~ minor.name if minor else "leaves it out" }}. <a href="#whatif">Change it</a></p>
+    {% elif e.minor and not own_minor %}<p class="muted">Your report lists a minor in {{ e.minor }}, but we don't have its courses, so it isn't counted here.</p>{% endif %}
+    {% if t.progress %}<p class="soon-text"><strong>{{ soon }}%</strong> once you pass the courses you're in, up from {{ percent }}%</p>{% endif %}
     {{ numbers() }}
     {% if semesters %}<p class="finish">You could finish in <strong>{{ semesters[-1].term }}</strong>{% if minor %}, with a minor in {{ minor.name }}{% endif %}. <a href="#study">See my study plan</a></p>{% endif %}</div>
   </div>
   {% if not user %}<form class="save" action="{{ url_for('save') }}" method="post"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="state" value="{{ state }}">
   <span>Want to keep this plan?</span><button class="primary">Save it with an account</button></form>{% endif %}
+{% if progress.minor %}<h2 class="part">Major and minor</h2>
+<div class="circles">
+{% for name, about, p in [("Major progress", e.major or e.program, progress.major), ("Minor progress", minor.name, progress.minor), ("Total progress", "Major and minor together", t)] %}<section class="group">{{ ring(p, "completed") }}
+  <div><strong>{{ name }}</strong><p class="muted">{{ about }}</p><p>{{ p.done|cr }} of {{ p.total|cr }} credits done{% if p.progress %}<span class="muted block">{{ p.soon }}% once you pass the {{ p.progress|cr }} in progress</span>{% endif %}</p></div></section>{% endfor %}
+</div>
+<p class="muted">A course that counts for both your major and your minor is only counted once in the total.</p>
+{% endif %}
 <h2 class="part">By category</h2>
 <section class="group scroll"><table class="sums">
   <thead><tr><th>Category</th><th>Completed</th><th>In progress</th><th>Left</th><th>Total</th></tr></thead>
-  <tbody>{% for c in categories %}<tr><td>{{ c.name }}</td><td>{{ c.done|cr }}</td><td>{{ c.progress|cr }}</td><td>{{ c.left|cr }}</td><td>{{ c.need|cr }}</td></tr>{% endfor %}</tbody>
-  <tfoot><tr><td>Total</td><td>{{ e.done|cr }}</td><td>{{ e.progress|cr }}</td><td>{{ e.left|cr }}</td><td>{{ e.total|cr }}</td></tr></tfoot>
+  <tbody>{% for c in categories if not c.aside %}<tr><td>{{ c.name }}</td><td>{{ c.done|cr }}</td><td>{{ c.progress|cr }}</td><td>{{ c.left|cr }}</td><td>{{ c.need|cr }}</td></tr>{% endfor %}{% if progress.on_top %}{% set m = progress.on_top %}<tr><td>Minor in {{ minor.name }}<span class="muted block">Credits on top of your major</span></td><td>{{ m.done|cr }}</td><td>{{ m.progress|cr }}</td><td>{{ m.left|cr }}</td><td>{{ m.total|cr }}</td></tr>{% endif %}</tbody>
+  <tfoot><tr><td>Total</td><td>{{ t.done|cr }}</td><td>{{ t.progress|cr }}</td><td>{{ t.left|cr }}</td><td>{{ t.total|cr }}</td></tr></tfoot>
 </table></section>
 </section>
 
 <section class="page" id="left">
 <h1>What's left</h1>
-<p class="lead">{{ e.left|cr }} credits left.{% if plan %} Each category shows what you need and what LAU suggests.{% endif %}</p>
+<p class="lead">{{ t.left|cr }} credits left{% if minor %}, with your minor{% endif %}.{% if plan %} Each category shows what you need and what LAU suggests.{% endif %}</p>
 {% for c in categories if c.open %}
 <section class="group">
   <h3>{{ c.name }} <small>{{ c.left|cr }} credits left</small></h3>
   {% for r in c.requirements if r.state == "left" %}
   <div class="need">
-    <p><strong>{{ r.name }}</strong>{% if r.title %} <span class="muted">{{ r.title }}</span>{% endif %}</p><span class="cr">{{ r.left|cr }} cr</span>
+    <p><strong>{{ r.name }}</strong>{% if r.retake %} <span class="tag no">Retake{{ " " ~ r.retake|join(", ") if r.retake|join != r.name }}</span>{% endif %}{% if r.title %} <span class="muted">{{ r.title }}</span>{% endif %}</p><span class="cr">{{ r.left|cr }} cr</span>
     {% if r.whens and plan %}<p class="tip"><b>LAU suggests:</b> {% for w in r.whens|unique %}{{ w|when }}{{ " and " if not loop.last }}{% endfor %}</p>{% endif %}
     {% if r.options %}<p class="muted">Choose from: {% for code, title in r.options.items() %}{{ code }} {{ title }}{{ ", " if not loop.last }}{% endfor %}</p>{% elif not r.title and r.note %}<p class="muted">{{ r.note }}</p>{% endif %}
   </div>
@@ -67,6 +77,12 @@
 </section>
 {% endfor %}
 
+{% if minor and (minor.extra or minor.open or minor.more or minor.shared) %}<section class="group">
+  <h3>Minor in {{ minor.name }} <small>{{ minor.extra_credits|cr }} credits left on top of your major</small></h3>
+  {% for x in minor.extra %}<div class="need"><p><strong>{{ x.code }}</strong> <span class="muted">{{ x.title }}</span></p><span class="cr">{{ x.credits|cr }} cr</span></div>{% endfor %}
+  {% if minor.open or minor.more %}<div class="need"><p><strong>More courses from the minor's list</strong></p><span class="cr">{{ (minor.open + minor.more)|cr }} cr</span></div>{% endif %}
+  {% if minor.shared %}<p class="foot">{{ minor.shared|map(attribute="code")|join(", ") }} can count for both your major and your minor.</p>{% endif %}
+</section>{% endif %}
 </section>
 
 <section class="page" id="study">
@@ -130,21 +146,29 @@
 <tbody>{% for f in faster %}<tr><td>{{ f.name }}</td><td>{{ f.finish }}</td></tr>{% endfor %}</tbody></table></section>
 {% endif %}
 {% if minors %}
-<h2 class="part">Add a minor</h2>
-<p class="lead">Sorted by the fewest extra credits. Press Compare to see your semesters with and without it.</p>
+<h2 class="part">{{ "Your minor" if minor else "Add a minor" }}</h2>
+{% if minor %}<section class="group mine"><div><h3>{{ minor.name }}</h3>
+<p class="muted">{{ progress.minor.done|cr }} of {{ progress.minor.total|cr }} credits done{% if progress.minor.progress %}, {{ progress.minor.progress|cr }} in progress{% endif %}. {{ minor.extra_credits|cr }} more credits on top of your major.</p></div>
+<form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("compare", "whatif") }}<button name="minor" value="{{ minor.name }}" data-go="compare">What if I cancel it?</button></form></section>
+<p class="lead">You can only have one minor, so picking another one switches it. Press Compare to see the difference first.</p>
+{% else %}<p class="lead">Sorted by the fewest extra credits. Press Compare to see your semesters with and without it.</p>
+{% if own_minor %}<p class="hint">Your report lists a minor in {{ own_minor }}, but it's not in this plan.</p>{% endif %}{% endif %}
 {% macro half(x) %}{% if x %}<ul>{% for c in x.courses %}<li {{ "class=extra" if c.tag == "minor" }}><strong>{{ c.name }}</strong> <span class="muted">{{ c.title }}</span></li>{% else %}<li class="muted">No courses</li>{% endfor %}</ul><p class="muted">{{ x.credits|cr }} credits</p>{% else %}<p class="muted">Already finished</p>{% endif %}{% endmacro %}
-{% if comparison %}<section class="group" id="compare">
-<h3>{{ comparison.name }}, side by side <form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("compare", "whatif") }}<button class="link" name="minor" value="">Close</button></form></h3>
-<p class="muted">Courses the minor needs are in green. It adds {{ comparison.extra_credits|cr }} credits.</p>
-<div class="scroll plain"><table class="sides"><thead><tr><th>Semester</th><th>Without the minor<span class="muted block">Finish in {{ comparison.finish_without }}</span></th><th>With the minor<span class="muted block">Finish in {{ comparison.finish_with }}</span></th></tr></thead>
-<tbody>{% for row in comparison.rows %}<tr><th scope="row">{{ row.term }}</th><td>{{ half(row.without) }}</td><td>{{ half(row["with"]) }}</td></tr>{% endfor %}</tbody></table></div>
-<form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("minor", "whatif") }}{% if minor and minor.name == comparison.name %}<button name="minor" value="">Remove this minor from my plan</button>{% else %}<button class="primary" name="minor" value="{{ comparison.name }}">Add this minor to my plan</button>{% endif %}</form>
+{% if comparison %}{% set c = comparison %}<section class="group" id="compare">
+<h3>{% if not c.name %}If you cancel {{ c.now.name }}{% elif c.now %}If you switch from {{ c.now.name }} to {{ c.name }}{% else %}{{ c.name }}, side by side{% endif %} <form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("compare", "whatif") }}<button class="link" name="minor" value="">Close</button></form></h3>
+<p>{% if c.finish_before == c.finish_after %}You'd still finish in <strong>{{ c.finish_after }}</strong>{% else %}You'd finish in <strong>{{ c.finish_after }}</strong> instead of {{ c.finish_before }}{% endif %}, with {% if c.extra_credits > 0 %}{{ c.extra_credits|cr }} more credits to take{% elif c.extra_credits < 0 %}{{ -c.extra_credits|cr }} fewer credits to take{% else %}the same number of credits to take{% endif %}.
+{% if c.now and c.kept %}{{ c.kept|join(", ") }} would count for the new minor too. {% endif %}{% if c.now and c.lost %}{{ c.lost|join(", ") }} would stop counting for a minor, but can still fill a free elective if your major has one left.{% endif %}</p>
+<p class="muted">Minor courses are in green.</p>
+<div class="scroll plain"><table class="sides"><thead><tr><th>Semester</th><th>{{ "Now, with " ~ c.now.name if c.now else "Without the minor" }}<span class="muted block">Finish in {{ c.finish_before }}</span></th><th>{{ "Without a minor" if not c.name else "With " ~ c.name if c.now else "With the minor" }}<span class="muted block">Finish in {{ c.finish_after }}</span></th></tr></thead>
+<tbody>{% for row in c.rows %}<tr><th scope="row">{{ row.term }}</th><td>{{ half(row.before) }}</td><td>{{ half(row.after) }}</td></tr>{% endfor %}</tbody></table></div>
+<form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("minor", "whatif") }}<button class="primary" name="minor" value="{{ c.name }}">{% if not c.name %}Cancel {{ c.now.name }} in my plan{% elif c.now %}Switch to {{ c.name }}{% else %}Add this minor to my plan{% endif %}</button></form>
+{% if c.now %}<p class="hint">This only changes your plan here. To really {{ "switch" if c.name else "cancel" }}, ask LAU's Registrar's Office.</p>{% endif %}
 </section>{% endif %}
 <p class="find" hidden><label for="find-minor">Find a minor</label><input id="find-minor" type="search" placeholder="Type its name" autocomplete="off"></p>
 <section class="group scroll"><table class="sums" id="minor-list"><thead><tr><th>Minor</th><th>Extra credits</th><th>You finish in</th><th></th></tr></thead>
-<tbody>{% for m in minors %}<tr><td>{{ m.name }}<span class="muted block">{% if m.have %}You have {{ m.have|map(attribute="code")|join(", ") }}. {% endif %}{% if m.shared %}Your degree can cover {{ m.shared|map(attribute="code")|join(", ") }}. {% endif %}{% if m.before %}You'd also need {{ m.before|join(", ") }} first. {% endif %}{% if m.not_taught %}LAU isn't teaching {{ m.not_taught|join(", ") }} this year. {% endif %}{% if m.open %}LAU doesn't list {{ m.open }} of its credits, so ask your advisor.{% endif %}</span></td><td>{{ m.extra_credits|cr }}</td><td>{{ m.finish }}</td>
-  <td><form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("minor", "whatif") }}{% if minor and minor.name == m.name %}<button name="minor" value="" aria-label="Remove {{ m.name }}">Remove</button>{% else %}<button name="minor" value="{{ m.name }}" aria-label="Add {{ m.name }}">Add</button>{% endif %}</form><form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("compare", "whatif") }}<button name="minor" value="{{ m.name }}" data-go="compare" aria-label="Compare {{ m.name }}">Compare</button></form></td></tr>{% endfor %}</tbody></table></section>
-<p class="hint">At least 9 credits of a minor must be outside your program. GradPath picks courses for you to get the lowest number, so your real choices may differ. {% for m in not_ready %}<a href="{{ m.source }}">{{ m.name }}</a> isn't here because {{ m.why }}. {% endfor %}{% if minor %} <a href="{{ minor.source }}">See LAU's page for {{ minor.name }}</a>.{% endif %}</p>
+<tbody>{% for m in minors if not (minor and m.name == minor.name) %}<tr><td>{{ m.name }}<span class="muted block">{% if m.have %}You have {{ m.have|map(attribute="code")|join(", ") }}. {% endif %}{% if m.shared %}Your degree can cover {{ m.shared|map(attribute="code")|join(", ") }}. {% endif %}{% if m.before %}You'd also need {{ m.before|join(", ") }} first. {% endif %}{% if m.not_taught %}LAU isn't teaching {{ m.not_taught|join(", ") }} this year. {% endif %}{% if m.open %}LAU doesn't list {{ m.open }} of its credits, so ask your advisor.{% endif %}</span></td><td>{{ m.extra_credits|cr }}</td><td>{{ m.finish }}</td>
+  <td><form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("minor", "whatif") }}<button name="minor" value="{{ m.name }}" aria-label="{{ "Switch to" if minor else "Add" }} {{ m.name }}">{{ "Switch" if minor else "Add" }}</button></form><form action="{{ url_for('change_plan') }}#whatif" method="post">{{ hidden("compare", "whatif") }}<button name="minor" value="{{ m.name }}" data-go="compare" aria-label="Compare {{ m.name }}">Compare</button></form></td></tr>{% endfor %}</tbody></table></section>
+<p class="hint">At least 9 credits of a minor must be on top of your major. The rest can come from courses or free electives your major already asks for. GradPath picks courses for you to get the lowest number, so your real choices may differ. {% for m in not_ready %}<a href="{{ m.source }}">{{ m.name }}</a> isn't here because {{ m.why }}. {% endfor %}{% if minor and minor.source %} <a href="{{ minor.source }}">See LAU's page for {{ minor.name }}</a>.{% endif %}</p>
 {% endif %}
 <a class="wide-button go" href="#study">Generate new study plan</a>
 </section>
@@ -195,7 +219,7 @@
 
 <section class="page" id="completed">
 <h1>Completed / In progress</h1>
-<p class="lead">{{ e.done|cr }} credits finished{% if e.progress %}, and {{ e.progress|cr }} more in progress (in yellow){% endif %}.</p>
+<p class="lead">{{ t.done|cr }} credits finished{% if t.progress %}, and {{ t.progress|cr }} more in progress (in yellow){% endif %}.</p>
 <section class="group">
 {% for c in categories if c.done_courses or c.progress_courses %}
   <div class="done-row"><strong>{{ c.name }}</strong><div class="chips">
@@ -204,7 +228,16 @@
   </div></div>
 {% endfor %}
 </section>
+{% if e.minor_courses %}<p class="muted">On your report for your minor{{ " in " ~ e.minor if e.minor }}: {% for c in e.minor_courses %}{{ c.code }}{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
 {% if e.extra %}<p class="muted">Extra, not needed for your plan: {% for c in e.extra %}{{ c.code }}{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
+
+{% if current or e.failed %}<h2 class="part">Didn't pass a course?</h2>
+<p class="lead">Your plan assumes you pass your current courses. If you fail one, choose it here and it goes back into your study plan.</p>
+<section class="group list">
+{% for f in e.failed %}<div class="row"><span><strong>{{ f.course.code }}</strong> {{ f.course.title }}</span><span class="tag no">Retake</span>
+  <form action="{{ url_for('change_plan') }}#completed" method="post">{{ hidden("unfailed", "completed") }}<input type="hidden" name="code" value="{{ f.course.code }}"><button aria-label="Undo {{ f.course.code }}">Undo</button></form></div>{% endfor %}
+{% if current %}<form class="count fail" action="{{ url_for('change_plan') }}#completed" method="post">{{ hidden("failed", "completed") }}<select name="code" aria-label="Course you didn't pass" required><option value="">Choose a course</option>{% for c in current %}<option value="{{ c.code }}">{{ c.code }} {{ c.title }}</option>{% endfor %}</select><button>I didn't pass it</button></form>{% endif %}
+</section>{% endif %}
 
 <h2 class="part">Add a course</h2>
 <p class="lead">Add a course that isn't on your report. If you're on a waitlist, press "I got in" when you do. When you finish a course, press "I passed it".</p>
