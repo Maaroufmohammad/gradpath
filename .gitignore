@@ -1,0 +1,13 @@
+__pycache__/
+.venv/
+.pytest_cache/
+setup-log.txt
+
+# never commit a real report
+*.pdf
+
+# accounts and the secret key
+data/
+
+# LAU's list of accepted courses, shared with students only
+accepted.json
