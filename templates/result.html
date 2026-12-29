@@ -185,6 +185,7 @@
   <div><label for="afor">Could count as</label><select id="afor" name="for">{% for m in matches %}<option value="{{ m.item.id }}">{{ m.item.label }}{{ ": " ~ m.item.title if m.item.title }}</option>{% endfor %}</select></div>
   <button>Add it</button>
 </form>{% endif %}
+{% elif o.university %}<p class="hint">Choose a semester too, then press Find matching courses.</p>
 {% endif %}
 </section>
 
