@@ -4,14 +4,13 @@ import re
 from difflib import get_close_matches
 from pathlib import Path
 
-from planner import COREQUISITES, PREREQUISITES
+from planner import COREQUISITES, EITHER, PREREQUISITES
 from schedule import items_left, make_semesters, taken_codes, term_key
 
 HERE = Path(__file__).parent
 MINORS = json.loads((HERE / "minors.json").read_text(encoding="utf-8"))
 NOT_TAUGHT = json.loads((HERE / "not_taught.json").read_text(encoding="utf-8"))  # missing from this year's catalog
 ENTRY = {"ENG101", "ENG102", "CHM101", "CHM005"}  # first-year courses, settled early in any degree
-EITHER = {"CHM201": "CHM205", "CHM205": "CHM201"}  # one replaces the other
 OUTSIDE = 9  # LAU: at least 9 credits of a minor must come from outside the student's program
 
 

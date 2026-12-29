@@ -3,7 +3,7 @@ import re
 from copy import deepcopy
 from datetime import date
 
-from planner import CODE, COREQUISITES, _order
+from planner import CODE, COREQUISITES, EITHER, PREREQUISITES, TITLES, _order
 
 MOST_CREDITS, SUMMER_LIMIT = 21, 9  # LAU's maximum in a fall or spring semester, and in a summer
 LAST_DAY_TO_ADD = {"Spring": (1, 31), "Summer": (6, 15), "Fall": (9, 15)}  # roughly
@@ -23,6 +23,15 @@ def next_term(term, summers=False):
     if season == "Fall":
         return f"Spring {year + 1}"
     return f"Summer {year}" if season == "Spring" and summers else f"Fall {year}"
+
+
+def booked_too_early(categories, code, term=""):
+    """Students book the next semester before grades are out. Which booked courses need the one they failed?"""
+    current = [c for cat in categories for r in cat["requirements"] for c in r["courses"]]
+    if EITHER.get(code) in {c["code"] for c in current}:
+        return []
+    return [c["code"] for c in current if c["status"] == "progress" and code in PREREQUISITES.get(c["code"], [])
+            and (not term or term_key(c["term"]) > term_key(term))]
 
 
 def term_today(today=None):
@@ -189,6 +198,20 @@ def is_lab_of(lab, course):
                for a in course["codes"] for b in lab["codes"] if len(lab["codes"]) == 1 and len(course["codes"]) == 1)
 
 
+def _retakes(categories, waiting):
+    """If another course needs a failed elective, that same elective has to be retaken, not just any other choice."""
+    failed = [(c["code"], c.get("req", "")) for cat in categories for c in cat.get("failed", [])]
+    failed += [(code, r["name"]) for cat in categories for r in cat["requirements"] if r["state"] == "left" for code in r.get("retake", [])]
+    for code, name in failed:
+        if any(code in i["codes"] for i in waiting) or not any(code in i["needs"] for i in waiting):
+            continue
+        spot = next((i for i in waiting if not i["codes"] and (code in i["options"] or i["name"] == name)), None)
+        if spot:
+            again = {**spot, "codes": [code], "title": f"Retake {code} {TITLES.get(code, '')}".strip(), "needs": PREREQUISITES.get(code, [])}
+            waiting = [again if i is spot else i for i in waiting]
+    return waiting
+
+
 def _with_labs(waiting, moved):
     """Join each course and its lab, so they land in the same semester. If the student moved one of them, leave both alone."""
     joined, used = [], set()
@@ -237,6 +260,7 @@ def make_semesters(categories, max_credits, options=None, items=None):
     if not now:
         return []
     waiting = sorted(items if items is not None else items_left(categories), key=lambda i: i["order"])
+    waiting = _retakes(categories, waiting)
     passed = taken_codes(categories)  # current courses count as passed
     known = passed | {code for i in waiting for code in i["codes"]}
 
@@ -254,6 +278,7 @@ def make_semesters(categories, max_credits, options=None, items=None):
             pending.setdefault(added["term"], []).append(course)
             continue
         replaced = next((i for i in waiting if i["id"] == added["for"]), None)
+        course["wants"] = PREREQUISITES.get(added["code"], replaced["needs"] if replaced else [])
         if replaced:
             short = replaced["credits"] - added["credits"]
             waiting = [i for i in waiting if i is not replaced]
@@ -275,7 +300,7 @@ def make_semesters(categories, max_credits, options=None, items=None):
         confirmed = [a for a in options["added"] if a["confirmed"] and a["term"] == now and not a.get("done")]
         season = now.split()[0]
         blocked = skips | {(course, now) for course, closed_in in closed if closed_in == season}
-        failed = {c["code"] for cat in categories for c in cat.get("failed", [])}
+        failed = {c["code"] for cat in categories for c in cat.get("failed", []) if c["term"] == now and not c.get("because")}
         blocked |= {(i["id"], now) for i in waiting if failed & {*i["codes"]}}  # retake it later, not now
         extra, busy = _add_to_current(categories, waiting, blocked, known, now,
                                       options["summer_credits"] if now.startswith("Summer") else max_credits, confirmed)
@@ -291,6 +316,8 @@ def make_semesters(categories, max_credits, options=None, items=None):
         if not summers and term.startswith("Fall") and f"Summer {term[-4:]}" in fixed:
             term = f"Summer {term[-4:]}"
         chosen = fixed.pop(term, [])
+        for course in chosen:  # the student chose the semester, so warn instead of moving it
+            course["too_early"] = [n for n in course["wants"] if n in known and n not in passed]
         total = sum(c["credits"] for c in chosen)
         kind = ("abroad" if term == options["abroad_term"] else
                 "electives" if term == options["electives_term"] else "")

@@ -12,8 +12,8 @@ from abroad import ACCEPTED, UNIVERSITIES, find_university, suggest, useful_cour
 from accounts import AccountError
 from evaluation import NotAnEvaluation, fail_course, read_evaluation, unfail_course
 from minors import MINORS, NOT_TAUGHT, add_minor, compare_minors, minor_choices, own_minor, side_by_side
-from planner import curriculum, find_plan, make_categories, when_text
-from schedule import (DEFAULTS, SUMMER_LIMIT, can_still_add, clean_code, credit_limit, current_term, first_term, full_options,
+from planner import PREREQUISITES, curriculum, find_plan, make_categories, when_text
+from schedule import (DEFAULTS, SUMMER_LIMIT, booked_too_early, can_still_add, clean_code, credit_limit, current_term, first_term, full_options,
                       items_left, make_semesters, match_item, most_allowed, named_item, regular_semesters, term_key, upcoming_terms,
                       taken_codes, with_added_courses)
 from sheet import BadSheet, read_courses
@@ -174,6 +174,15 @@ def with_new_report(evaluation, old):
         state["options"]["minor"], state["options"]["compare"] = own_minor(evaluation), ""
     if state["options"]["minor"] not in {m["name"] for m in minor_choices(evaluation)}:
         state["options"]["minor"] = ""  # they moved into that major
+    # An F on the report also rules out courses they booked before the grade came out.
+    before = make_categories(evaluation, find_plan(evaluation))
+    passed = taken_codes(before)
+    for code in {c for cat in before for r in cat["requirements"] for c in r.get("retake", [])} - passed:
+        drop_followers(state, code)
+    upcoming = upcoming_terms(before)
+    for choice in ("electives_term", "abroad_term"):  # that semester may have started since
+        if state["options"][choice] not in upcoming:
+            state["options"][choice] = ""
     # Courses the student added by hand may be on the new report now, so don't count them twice.
     categories = make_categories(evaluation, find_plan(evaluation))
     on_report, spots, used = taken_codes(categories), items_left(categories), set()
@@ -305,8 +314,14 @@ def apply_change(state, options, form):
             items_left(categories), taken_codes(categories), options["university"], courses)}
     elif action == "failed":
         code = form.get("code", "")
+        term = next((c["term"] for cat in categories for r in cat["requirements"] for c in r["courses"] if c["code"] == code), "")
         if fail_course(state["evaluation"], code):
-            flash(f"{code} is back in your study plan, so you can retake it.")
+            drop_followers(state, code, term)
+            again = make_categories(state["evaluation"], find_plan(state["evaluation"]))
+            items = add_minor(again, options["minor"], options["added"], minor_choices(state["evaluation"]))[0]
+            wait = [i["label"] for i in items if code in i["needs"]]
+            flash(f"{code} is back in your study plan, so you can retake it." + (
+                f" {' and '.join([', '.join(wait[:-1]), wait[-1]] if len(wait) > 1 else wait)} can't come before you pass it." if wait else ""))
         else:
             return "Choose one of your current courses."
     elif action == "unfailed":
@@ -395,6 +410,23 @@ def apply_change(state, options, form):
                 if action == "confirm" and not added["for"] and added["code"] not in minor_codes(state):
                     flash(EXTRA.format(added["code"]))
     return ""
+
+
+def drop_followers(state, code, term=""):
+    """Take out the courses the student already booked that need one they failed."""
+    e = state["evaluation"]
+    followers = booked_too_early(make_categories(e, find_plan(e)), code, term)
+    for follower in followers:
+        fail_course(e, follower, because=code)
+    for added in state["options"]["added"]:
+        if (added["confirmed"] and not added.get("done") and code in PREREQUISITES.get(added["code"], [])
+                and (not term or term_key(added["term"]) > term_key(term))):
+            added["confirmed"] = False
+            followers.append(added["code"])
+    if followers:
+        flash(f"You can't take {' or '.join(followers)} yet, because {'it needs' if len(followers) == 1 else 'they need'} {code}. "
+              f"We moved {'it' if len(followers) == 1 else 'them'} back into your plan, so drop {'it' if len(followers) == 1 else 'them'} "
+              "at LAU too, or ask your advisor.")
 
 
 def minor_codes(state):
@@ -555,21 +587,27 @@ def reset(token):
     return render_template("reset.html", token=token, error=error), 400 if error else 200
 
 
+PAGES = ["Progress", "What's left", "Study plan", "What if", "Study abroad", "Completed / In progress",
+         "Uploading my report", "My account", "Something else"]
+
+
 @app.route("/suggestions", methods=["GET", "POST"])
 def suggestions():
     """Anyone can suggest something. Only the owner's account sees the list."""
-    error, sent = "", False
+    error, sent, report = "", False, request.values.get("type") == "error"
     if request.method == "POST":
         try:
-            if session.get("suggested", 0) >= 5:
+            if session.get("suggested", 0) >= (20 if report else 5):
                 raise AccountError("Thanks! You've sent a few already. Try again another day.")
-            accounts.add_suggestion(request.form.get("text", ""))
+            about = request.form.get("about") if request.form.get("about") in PAGES else "Something else"
+            accounts.add_suggestion(request.form.get("text", ""), f"[Error: {about}] " if report else "")
             session["suggested"], sent = session.get("suggested", 0) + 1, True
         except AccountError as problem:
             error = str(problem)
     owner = os.environ.get("GRADPATH_OWNER", "").lower()
     everything = accounts.list_suggestions() if g.user and owner and g.user["email"] == owner else None
-    return render_template("suggestions.html", error=error, sent=sent, everything=everything), 400 if error else 200
+    return render_template("suggestions.html", error=error, sent=sent, everything=everything, report=report, pages=PAGES,
+                           about=request.values.get("about", ""), text=request.form.get("text", "") if error else ""), 400 if error else 200
 
 
 @app.route("/account", methods=["GET", "POST"])

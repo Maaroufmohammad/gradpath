@@ -164,17 +164,17 @@ def reset_password(user_id, new):
     _run(work)
 
 
-def add_suggestion(text):
+def add_suggestion(text, label=""):
     text = text.strip()
     if len(text) < 5:
-        raise AccountError("Write your suggestion first.")
+        raise AccountError("Write a few words first.")
     if len(text) > 1000:
         raise AccountError("Keep it under 1,000 characters.")
 
     def work(db):
         if db.execute("SELECT COUNT(*) FROM suggestions").fetchone()[0] >= 5000:
             raise AccountError("The suggestions box is full right now. Try again later.")
-        db.execute("INSERT INTO suggestions (text, at) VALUES (?, date('now'))", (text,))
+        db.execute("INSERT INTO suggestions (text, at) VALUES (?, date('now'))", (label + text,))
 
     _run(work)
 

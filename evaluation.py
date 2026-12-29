@@ -211,8 +211,9 @@ def _find_course(evaluation, code):
             if c["code"] == code and c["status"] == "progress"]
 
 
-def fail_course(evaluation, code):
-    """The student didn't pass a course they're in now, so its requirement opens again."""
+def fail_course(evaluation, code, because=""):
+    """The student didn't pass a current course, so its requirement opens again.
+    `because` is set when they can't take a booked course, since they failed what it needs."""
     found = _find_course(evaluation, code)
     for courses, area, req, course in found:
         courses.remove(course)
@@ -225,15 +226,18 @@ def fail_course(evaluation, code):
                 part["left"] += back
             if back or not req["need"]:
                 req["state"] = "left"
-            req["retake"] = sorted({*req.get("retake", []), code})
+            if not because:
+                req["retake"] = sorted({*req.get("retake", []), code})
         evaluation.setdefault("failed", []).append({
-            "course": course, "credits": back, "area": area["name"] if area else "",
+            "course": course, "because": because, "credits": back, "area": area["name"] if area else "",
             "req": req["name"] if req else "", "list": "extra" if courses is evaluation.get("extra") else "minor_courses"})
     return bool(found)
 
 
 def unfail_course(evaluation, code):
-    """Undo fail_course."""
+    """Undo fail_course, for the course and for the booked ones that needed it."""
+    for item in [f for f in evaluation.get("failed", []) if f.get("because") == code]:
+        unfail_course(evaluation, item["course"]["code"])
     for item in [f for f in evaluation.get("failed", []) if f["course"]["code"] == code]:
         evaluation["failed"].remove(item)
         spot = next(((a, r) for a in evaluation["areas"] for r in a["requirements"]
@@ -246,7 +250,7 @@ def unfail_course(evaluation, code):
         for part in (req, area, evaluation):
             part["progress"] += item["credits"]
             part["left"] -= item["credits"]
-        req["retake"] = [c for c in req["retake"] if c != code]
+        req["retake"] = [c for c in req.get("retake", []) if c != code]
         if req["left"] <= 0:
             req["state"] = "progress"
 
