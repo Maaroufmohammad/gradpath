@@ -31,7 +31,7 @@ def test_plan_is_kept_after_signing_up_and_logging_in_again(report):
     assert b"Save it with an account" in page.data
     page = one.post("/signup", email="Student@Example.com", password="long enough", state=state_in(page))
     assert b"Suggested study plan" in page.data
-    one.post("/plan", action="settings", max_credits="12", summers="on")
+    one.post("/plan", action="credits", max_credits="12", summer_credits="9")
 
     two = Browser()
     page = two.post("/login", email="student@example.com ", password="long enough")
@@ -127,14 +127,14 @@ def test_guest_can_go_back_to_the_plan_without_an_account(report):
     assert b"Continue as guest" in guest.get("/login").data
 
 
-def test_fast_pace_from_the_page(report):
+def test_credit_limits_from_the_page(report):
     user = Browser()
     user.post("/signup", email="fast@example.com", password="long enough")
     user.post("/result", report=(io.BytesIO(report), "r.pdf"))
-    page = user.post("/plan", action="pace", pace="fast", page="study")
-    assert b"Up to 18 credits a semester and 9 in summer" in page.data
+    page = user.post("/plan", action="credits", max_credits="99", summer_credits="50", page="study")
+    assert b"Up to 21 credits a semester and 9 in summer" in page.data
     page = user.post("/plan", action="settings", electives_term="Fall 2027", page="whatif")
-    assert b"Up to 18 credits" in page.data  # other choices don't undo the pace
+    assert b"Up to 21 credits" in page.data  # other choices don't undo the limits
 
 
 def test_getting_in_updates_the_progress_numbers(report):
@@ -147,6 +147,7 @@ def test_getting_in_updates_the_progress_numbers(report):
     added = waiting.decode().split("Courses you added")[1].split('name="id" value="')[1].split('"')[0]
     inside = user.post("/plan", action="confirm", id=added).data
     assert b"<strong>77%</strong>" in inside and b"3 left" in inside and b"4 in progress" in inside
+    assert b"at 77% once you pass the courses you" in inside and b"It was 54%" in inside
     assert b"<strong>54%</strong>" in user.post("/plan", action="unconfirm", id=added).data
 
 
@@ -259,3 +260,13 @@ def test_abroad_without_a_semester_says_what_is_missing(report):
     page = guest.post("/result", report=(io.BytesIO(report), "r.pdf"))
     page = guest.post("/plan", action="abroad", university="Made Up University", country="Spain", state=state_in(page))
     assert b"Choose a semester too" in page.data
+
+
+def test_an_unmatched_course_says_so_and_can_be_matched(report):
+    user = member(report, "extra@example.com")
+    user.post("/result", report=(io.BytesIO(report), "r.pdf"))
+    page = user.post("/plan", action="add", code="XYZ201", credits="3", term="Spring 2027", kind="in", **{"for": "auto"}).data.decode()
+    assert "XYZ201 doesn&#39;t match anything left" in page and "<strong>54%</strong>" in page
+    added = page.split("Courses you added")[1].split('name="id" value="')[1].split('"')[0]
+    page = user.post("/plan", action="count_as", id=added, **{"for": "FIN301#1"}).data
+    assert b"<strong>77%</strong>" in page and b"counts as FIN301" in page

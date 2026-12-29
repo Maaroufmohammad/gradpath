@@ -2,7 +2,7 @@ from datetime import date
 
 from minors import MINORS, add_minor, compare_minors, side_by_side
 from planner import make_categories
-from schedule import DEFAULTS, items_left, make_semesters, match_item, pace, regular_semesters
+from schedule import DEFAULTS, items_left, credit_limit, full_options, make_semesters, match_item, regular_semesters
 from test_planner import CS, requirement
 
 LEFT = ["ENG202", "LAS212", "MTH305", "MTH312", "CSC430", "CSC380", "AI and Data Science", "Change Makers"]
@@ -76,7 +76,7 @@ def test_course_is_matched_to_its_requirement():
 
 
 def test_summers_finish_sooner_and_stay_small():
-    summers = plan(summers=True)
+    summers = plan(summer_credits=9)
     assert any(s["term"].startswith("Summer") for s in summers)
     assert all(s["credits"] <= 9 for s in summers if s["term"].startswith("Summer"))
     assert len([s for s in summers if not s["term"].startswith("Summer")]) <= len(plan())
@@ -122,7 +122,7 @@ def fast(today, *in_progress):
     reqs = [requirement(c, 0, c, term="Spring 2026") for c in ("CSC243", "MTH207", "CSC310", "CSC320", "CSC326")]
     reqs += [requirement(c, 0, c, "progress") for c in in_progress] + [requirement(name) for name in LEFT]
     cats = make_categories({"areas": [{"name": "Major", "note": "", "requirements": reqs}]}, CS)
-    limit, options = pace({**DEFAULTS, "pace": "fast", "today": today})
+    limit, options = 18, full_options({"pace": "fast", "today": today})
     return make_semesters(cats, limit, options)
 
 
@@ -148,10 +148,26 @@ def test_a_smaller_course_leaves_the_rest_of_an_elective():
     assert [c["credits"] for c in rest] == [1]
 
 
-def test_credit_limits_for_each_pace():
-    assert pace({**DEFAULTS, "pace": "fast"})[0] == 18
-    assert pace({**DEFAULTS, "pace": "max"})[0] == 21
-    assert pace(dict(DEFAULTS))[0] == 16
+def test_credit_limits_and_older_saved_plans():
+    assert credit_limit(DEFAULTS) == 16 and credit_limit(DEFAULTS, graduate=True) == 9
+    assert credit_limit({**DEFAULTS, "max_credits": 30}) == 21
+    old = full_options({"pace": "fast", "max_credits": 0, "summers": False})
+    assert (old["max_credits"], old["summer_credits"], old["fill"]) == (18, 9, True)
+    assert full_options({"summers": True})["summer_credits"] == 9
+
+
+def test_summer_limit_is_respected():
+    assert all(s["credits"] <= 4 for s in plan(summer_credits=4) if s["term"].startswith("Summer"))
+
+
+def test_a_second_course_from_a_track_fills_the_next_requirement():
+    def item(name, title="", options=()):
+        return {"id": name, "name": name, "title": title, "codes": [], "options": dict.fromkeys(options, "")}
+    items = [item("AI", "One course from this track", ["CSC460", "CSC461"]), item("Any Track Elective"),
+             item("MATH Elective level 300 and above", "", ["MTH303"]), item("Free Electives")]
+    assert match_item("CSC460", items) == "AI"
+    assert match_item("CSC461", items, {"AI"}) == "Any Track Elective"
+    assert match_item("MTH301", items).startswith("MATH") and match_item("MTH206", items) == "Free Electives"
 
 
 def test_business_minor_takes_accounting_before_finance():
@@ -171,7 +187,7 @@ def test_a_course_closed_in_fall_is_never_planned_in_fall():
 
 
 def test_closed_season_also_holds_for_the_current_semester():
-    limit, options = pace({**DEFAULTS, "pace": "fast", "today": date(2026, 12, 29), "closed": [["CSC430#1", "Spring"]]})
+    limit, options = 18, full_options({"pace": "fast", "today": date(2026, 12, 29), "closed": [["CSC430#1", "Spring"]]})
     reqs = [requirement("CSC320", 0, "CSC320", term="Spring 2026"), requirement("CSC490", 0, "CSC490", "progress"), requirement("CSC430")]
     cats = make_categories({"areas": [{"name": "Major", "note": "", "requirements": reqs}]}, CS)
     assert [s["term"] for s in make_semesters(cats, limit, options) if s["courses"]] == ["Summer 2027"]
