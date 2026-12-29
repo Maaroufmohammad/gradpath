@@ -5,10 +5,10 @@
 {% set around = 339.292 %}
 {% macro added_list(kind, title, page) %}{% set mine = o.added|selectattr("kind", "equalto", kind)|list %}{% if mine %}
 <section class="group list"><h3>{{ title }}</h3>
-{% for a in mine %}{% set state_name = "Not accepted" if a.rejected else ("Accepted" if kind == "abroad" else "I'm in") if a.confirmed else ("Waiting for LAU" if kind == "abroad" else "Waitlisted") %}<div class="row">
-  <span><strong>{{ a.code }}</strong> {{ a.title }} <span class="muted">{{ a.term }}, {{ a.credits|cr }} credits{{ ", " ~ (a.ects|cr) ~ " ECTS" if a.ects }}, {{ "counts as " ~ labels.get(a["for"], a["for"].split("#")[0]) if a["for"] else "extra" }}</span></span>
+{% for a in mine %}{% set state_name = "Not accepted" if a.rejected else "Completed" if a.done else ("Accepted" if kind == "abroad" else "I'm in") if a.confirmed else ("Waiting for LAU" if kind == "abroad" else "Waitlisted") %}<div class="row">
+  <span><strong>{{ a.code }}</strong> {{ a.title }} <span class="muted">{{ a.term ~ ", " if not a.done }}{{ a.credits|cr }} credits{{ ", " ~ (a.ects|cr) ~ " ECTS" if a.ects }}, {{ "counts as " ~ labels.get(a["for"], a["for"].split("#")[0]) if a["for"] else "extra" }}</span></span>
   <span class="tag {{ 'done' if a.confirmed else 'no' if a.rejected else 'progress' }}">{{ state_name }}</span>
-  {% if a.confirmed or a.rejected %}{% set choices = [("unconfirm", "Undo")] %}{% elif kind == "abroad" %}{% set choices = [("confirm", "LAU accepted it"), ("reject", "Not accepted")] %}{% else %}{% set choices = [("confirm", "I got in")] %}{% endif %}
+  {% if a.done or a.rejected %}{% set choices = [("unconfirm", "Undo")] %}{% elif a.confirmed %}{% set choices = [("passed", "I passed it"), ("unconfirm", "Undo")] %}{% elif kind == "abroad" %}{% set choices = [("confirm", "LAU accepted it"), ("reject", "Not accepted")] %}{% else %}{% set choices = [("confirm", "I got in")] %}{% endif %}
   {% if kind == "waitlist" and not a["for"] and left_items %}<form class="count" action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden("count_as", page) }}<input type="hidden" name="id" value="{{ a.id }}"><select name="for" aria-label="What {{ a.code }} counts as" required><option value="">Counts as…</option>{% for i in left_items %}<option value="{{ i.id }}">{{ i.label }}</option>{% endfor %}</select><button>Save</button></form>{% endif %}
   {% for action, text in choices %}<form action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden(action, page) }}<input type="hidden" name="id" value="{{ a.id }}"><button>{{ text }}</button></form>{% endfor %}
   <form action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden("remove", page) }}<input type="hidden" name="id" value="{{ a.id }}"><button class="link" aria-label="Remove {{ a.code }}">Remove</button></form>
@@ -195,7 +195,6 @@
 
 <section class="page" id="completed">
 <h1>Completed / In progress</h1>
-{% if error and page == "completed" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <p class="lead">{{ e.done|cr }} credits finished{% if e.progress %}, and {{ e.progress|cr }} more in progress (in yellow){% endif %}.</p>
 <section class="group">
 {% for c in categories if c.done_courses or c.progress_courses %}
@@ -208,13 +207,14 @@
 {% if e.extra %}<p class="muted">Extra, not needed for your plan: {% for c in e.extra %}{{ c.code }}{{ ", " if not loop.last }}{% endfor %}.</p>{% endif %}
 
 <h2 class="part">Add a course</h2>
-<p class="lead">On a waitlist? Add the course here, then press "I got in" when you do. It only counts once you're in.</p>
+<p class="lead">Add a course that isn't on your report. If you're on a waitlist, press "I got in" when you do. When you finish a course, press "I passed it".</p>
+{% if error and page == "completed" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form class="card settings" action="{{ url_for('change_plan') }}#completed" method="post">{{ hidden("add", "completed") }}
-  <div><label for="kind">Type</label><select id="kind" name="kind"><option value="waitlist">I'm on the waitlist</option><option value="in">I'm in this course</option></select></div>
-  <div><label for="code">Course code</label><input id="code" name="code" placeholder="CSC460" maxlength="16" required></div>
-  <div><label for="ctitle">Course name</label><input id="ctitle" name="title" maxlength="80" placeholder="Optional"></div>
-  <div><label for="ccr">LAU credits</label><input id="ccr" name="credits" type="number" min="0" max="12" step="0.5" value="3" required></div>
-  <div><label for="cterm">Semester</label><select id="cterm" name="term">{% for t in [now] + terms %}<option>{{ t }}</option>{% endfor %}</select></div>
+  <div><label for="kind">Type</label><select id="kind" name="kind"><option value="waitlist">I'm on the waitlist</option><option value="in" {{ "selected" if typed.kind == "in" }}>I'm in this course</option><option value="done" {{ "selected" if typed.kind == "done" }}>I completed this course</option></select></div>
+  <div><label for="code">Course code</label><input id="code" name="code" placeholder="CSC460" maxlength="40" value="{{ typed.code }}" required></div>
+  <div><label for="ctitle">Course name</label><input id="ctitle" name="title" maxlength="80" placeholder="Optional" value="{{ typed.title }}"></div>
+  <div><label for="ccr">LAU credits</label><input id="ccr" name="credits" type="number" min="0" max="12" step="0.5" value="{{ typed.credits or 3 }}" required></div>
+  <div><label for="cterm">Semester</label><select id="cterm" name="term">{% for t in [now] + terms %}<option {{ "selected" if typed.term == t }}>{{ t }}</option>{% endfor %}</select></div>
   <div><label for="cfor">Counts as</label><select id="cfor" name="for"><option value="auto">Find it for me</option><option value="">Extra, nothing in my plan</option>{% for i in left_items %}<option value="{{ i.id }}">{{ i.label }}{{ ": " ~ i.title if i.title }}</option>{% endfor %}</select></div>
   <button>Add course</button>
 </form>
@@ -258,6 +258,9 @@
       addEventListener("load", () => setTimeout(() => {
         const target = saved.go && document.getElementById(saved.go);
         target ? target.scrollIntoView() : scrollTo(0, saved.y);
+        // Never leave a message out of sight.
+        const message = [...document.querySelectorAll("[role=alert],[role=status]")].find((m) => m.offsetParent);
+        if (message) message.scrollIntoView({ block: "center" });
       }));
     }
     document.addEventListener("submit", (e) => {
