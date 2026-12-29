@@ -1,0 +1,382 @@
+{
+ "source": "LAU Course Transfer Database",
+ "others": [
+  {
+   "name": "University of Graz",
+   "country": "Austria"
+  },
+  {
+   "name": "Université Catholique de Louvain",
+   "country": "Belgium"
+  },
+  {
+   "name": "UNICAMP",
+   "country": "Brazil"
+  },
+  {
+   "name": "ICESI University",
+   "country": "Colombia"
+  },
+  {
+   "name": "Aarhus University",
+   "country": "Denmark"
+  },
+  {
+   "name": "American University in Cairo",
+   "country": "Egypt"
+  },
+  {
+   "name": "University of Tartu",
+   "country": "Estonia"
+  },
+  {
+   "name": "Tampere University",
+   "country": "Finland"
+  },
+  {
+   "name": "CPE Lyon",
+   "country": "France"
+  },
+  {
+   "name": "Grenoble Alpes University",
+   "country": "France"
+  },
+  {
+   "name": "ICES",
+   "country": "France"
+  },
+  {
+   "name": "Sciences Po Strasbourg",
+   "country": "France"
+  },
+  {
+   "name": "Brandenburg University of Technology",
+   "country": "Germany"
+  },
+  {
+   "name": "Sapienza University of Rome",
+   "country": "Italy"
+  },
+  {
+   "name": "Erasmus University Rotterdam",
+   "country": "Netherlands"
+  },
+  {
+   "name": "Hogeschool Utrecht",
+   "country": "Netherlands"
+  },
+  {
+   "name": "Wageningen University",
+   "country": "Netherlands"
+  },
+  {
+   "name": "University of Porto",
+   "country": "Portugal"
+  },
+  {
+   "name": "Chung-Ang University",
+   "country": "South Korea"
+  },
+  {
+   "name": "Fatih Sultan Mehmet Vakif University",
+   "country": "Turkey"
+  },
+  {
+   "name": "Gaziantep University",
+   "country": "Turkey"
+  },
+  {
+   "name": "James Madison University",
+   "country": "USA"
+  }
+ ],
+ "found": {
+  "University of Porto": [
+   {
+    "name": "Computer Networks",
+    "season": "Fall",
+    "ects": 6,
+    "for": [
+     "CSC430"
+    ],
+    "source": "https://sigarra.up.pt/feup/en/ucurr_geral.ficha_uc_view?pv_ocorrencia_id=541890",
+    "note": ""
+   },
+   {
+    "name": "Theory of Computation",
+    "season": "Spring",
+    "ects": 6,
+    "for": [
+     "CSC380"
+    ],
+    "source": "https://sigarra.up.pt/feup/en/ucurr_geral.ficha_uc_view?pv_ocorrencia_id=560095",
+    "note": ""
+   }
+  ],
+  "Aarhus University": [
+   {
+    "name": "Machine Learning",
+    "season": "Fall",
+    "ects": 10,
+    "for": [
+     "CSC461",
+     "Any Track Elective"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Deep Learning",
+    "season": "Fall",
+    "ects": 10,
+    "for": [
+     "CSC462",
+     "Any Track Elective"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Introduction to Probability Theory and Statistics",
+    "season": "Fall",
+    "ects": 10,
+    "for": [
+     "MTH305"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Algorithms and Data Structures",
+    "season": "Fall",
+    "ects": 10,
+    "for": [
+     "CSC310"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Software Engineering and Architecture",
+    "season": "Fall",
+    "ects": 10,
+    "for": [
+     "CSC490"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Introduction to Programming",
+    "season": "Fall",
+    "ects": 10,
+    "for": [
+     "CSC243"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Fourier Analysis",
+    "season": "Fall",
+    "ects": 5,
+    "for": [
+     "MATH Elective level 300 and above"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Computability and Logic",
+    "season": "Spring",
+    "ects": 10,
+    "for": [
+     "CSC380"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Computer Architecture, Networks and Operating Systems",
+    "season": "Spring",
+    "ects": 10,
+    "for": [
+     "CSC430"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": "Networks is only part of it"
+   },
+   {
+    "name": "Distributed Systems and Security",
+    "season": "Spring",
+    "ects": 10,
+    "for": [
+     "CSC435",
+     "CSC437",
+     "Any Track Elective"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Databases",
+    "season": "Spring",
+    "ects": 10,
+    "for": [
+     "CSC375"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Differential Equations",
+    "season": "Spring",
+    "ects": 5,
+    "for": [
+     "MTH304"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Linear Algebra Beta",
+    "season": "Spring",
+    "ects": 5,
+    "for": [
+     "MTH312",
+     "MTH301"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Introductory Statistics and Data Analysis using Python",
+    "season": "Spring",
+    "ects": 5,
+    "for": [
+     "CSC463",
+     "Any Track Elective"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   },
+   {
+    "name": "Stochastic Processes",
+    "season": "Spring",
+    "ects": 10,
+    "for": [
+     "MATH Elective level 300 and above"
+    ],
+    "source": "https://international.au.dk/education/admissions/exchange/admission-to-aarhus-university/course-information-restrictions/faculty-of-natural-sciences/bachelor-level-courses-in-english",
+    "note": ""
+   }
+  ],
+  "Masaryk University": [
+   {
+    "name": "Formal Languages and Automata (IB005)",
+    "season": "Spring",
+    "ects": 0,
+    "for": [
+     "CSC380"
+    ],
+    "source": "https://www.fi.muni.cz/catalogue2024/?interactive=1",
+    "note": "Check that it's taught in English"
+   },
+   {
+    "name": "Computer Networks (PB156)",
+    "season": "Spring",
+    "ects": 0,
+    "for": [
+     "CSC430"
+    ],
+    "source": "https://www.fi.muni.cz/catalogue2024/?interactive=1",
+    "note": "Check that it's taught in English"
+   },
+   {
+    "name": "Statistics I (MB153)",
+    "season": "Spring",
+    "ects": 0,
+    "for": [
+     "MTH305"
+    ],
+    "source": "https://www.fi.muni.cz/catalogue2024/?interactive=1",
+    "note": "Check that it's taught in English"
+   },
+   {
+    "name": "Linear Models (MB151)",
+    "season": "Spring",
+    "ects": 0,
+    "for": [
+     "MTH312",
+     "MTH301"
+    ],
+    "source": "https://www.fi.muni.cz/catalogue2024/?interactive=1",
+    "note": "Check that it's taught in English"
+   },
+   {
+    "name": "Information Security and Cryptography (PV080)",
+    "season": "Spring",
+    "ects": 0,
+    "for": [
+     "CSC435",
+     "Any Track Elective"
+    ],
+    "source": "https://www.fi.muni.cz/catalogue2024/?interactive=1",
+    "note": "Check that it's taught in English"
+   },
+   {
+    "name": "Operating Systems (PB152)",
+    "season": "Spring",
+    "ects": 0,
+    "for": [
+     "CSC326"
+    ],
+    "source": "https://www.fi.muni.cz/catalogue2024/?interactive=1",
+    "note": "Check that it's taught in English"
+   },
+   {
+    "name": "Discrete Mathematics (MB154)",
+    "season": "Fall",
+    "ects": 0,
+    "for": [
+     "MTH207"
+    ],
+    "source": "https://www.fi.muni.cz/catalogue2024/?interactive=1",
+    "note": "Check that it's taught in English"
+   },
+   {
+    "name": "Software Engineering I (PB007)",
+    "season": "Fall",
+    "ects": 0,
+    "for": [
+     "CSC490"
+    ],
+    "source": "https://www.fi.muni.cz/catalogue2024/?interactive=1",
+    "note": "Check that it's taught in English"
+   },
+   {
+    "name": "Database Systems (PB154)",
+    "season": "Fall",
+    "ects": 0,
+    "for": [
+     "CSC375"
+    ],
+    "source": "https://www.fi.muni.cz/catalogue2024/?interactive=1",
+    "note": "Check that it's taught in English"
+   }
+  ],
+  "Tampere University": [
+   {
+    "name": "Cloud Technologies (COMP.SE.152)",
+    "season": "Fall",
+    "ects": 5,
+    "for": [
+     "CSC433",
+     "Any Track Elective"
+    ],
+    "source": "https://opiskelijanopas.tuni.fi/en/tampere-university/curriculum/course-units/tut-cu-g-45665?year=2025",
+    "note": ""
+   }
+  ]
+ }
+}

@@ -1,0 +1,475 @@
+import io
+import os
+import secrets
+
+from flask import Flask, abort, g, redirect, render_template, request, session, url_for
+from itsdangerous import BadSignature, URLSafeSerializer, URLSafeTimedSerializer
+
+import accounts
+import mail
+from abroad import ACCEPTED, UNIVERSITIES, find_university, suggest, useful_courses
+from accounts import AccountError
+from evaluation import NotAnEvaluation, read_evaluation
+from minors import add_minor, compare_minors, side_by_side
+from planner import curriculum, find_plan, make_categories, when_text
+from schedule import (DEFAULTS, MOST_CREDITS, clean_code, current_term, first_term, items_left, make_semesters, match_item,
+                      pace, regular_semesters, term_key, upcoming_terms,
+                      taken_codes, with_added_courses)
+from sheet import BadSheet, read_courses
+
+app = Flask(__name__)
+app.config.update(
+    SECRET_KEY=accounts.secret_key(),
+    MAX_CONTENT_LENGTH=5 * 1024 * 1024,  # 5 MB
+    MAX_FORM_MEMORY_SIZE=1024 * 1024,
+    TEMPLATES_AUTO_RELOAD=True,
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("GRADPATH_ONLINE") == "1",
+)
+signer = URLSafeSerializer(app.config["SECRET_KEY"], salt="plan")
+reset_signer = URLSafeTimedSerializer(app.config["SECRET_KEY"], salt="reset")
+app.add_template_filter(when_text, "when")
+
+ERRORS = {
+    "transcript": "That's your transcript. GradPath needs your Degree Evaluation Report, because it also lists what's left.",
+    "unknown": "We couldn't find an LAU Degree Evaluation Report in that file.",
+}
+
+
+@app.template_filter("cr")
+def credits_text(value):
+    return f"{value:g}"
+
+
+# ---------- safety ----------
+
+@app.before_request
+def prepare():
+    g.user = None
+    if "user" in session:
+        user = accounts.get_user(session["user"])
+        if user and user["version"] == session.get("version"):
+            g.user = user
+        else:
+            session.clear()
+    # Every form carries a secret, so other websites can't submit forms for the student.
+    session.setdefault("csrf", secrets.token_hex(16))
+    if request.method == "POST" and not secrets.compare_digest(
+            request.form.get("csrf", "").encode(), session["csrf"].encode()):
+        return sorry("The page was open for too long. Please try again.")
+
+
+@app.after_request
+def protect(response):
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "same-origin"
+    if request.endpoint != "static":
+        response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.context_processor
+def shared():
+    return {"user": g.get("user"), "csrf": session.get("csrf", "")}
+
+
+def sorry(message, code=400):
+    return render_template("home.html", error=message), code
+
+
+def start_session(user_id):
+    session.clear()
+    session["user"] = user_id
+    session["version"] = accounts.get_user(user_id)["version"]
+    session["csrf"] = secrets.token_hex(16)
+
+
+# ---------- the student's plan ----------
+# Visitors without an account carry their plan in a signed form field, so nothing is saved.
+
+def read_state():
+    if g.user:
+        return accounts.load_plan(g.user["id"])
+    return unpack(request.form.get("state"))
+
+
+def unpack(text):
+    try:
+        return signer.loads(text) if text else None
+    except BadSignature:
+        return None
+
+
+def show_plan(state, error="", page=""):
+    e, options = state["evaluation"], {**DEFAULTS, **state["options"]}
+    plan = find_plan(e)
+    categories = make_categories(e, plan)
+    limit, choices = pace(options, e["graduate"])
+    items, minor = add_minor(categories, options["minor"], options["added"])
+    semesters = make_semesters(categories, limit, choices, items)
+    now = current_term(categories)
+    faster = []
+    for name, changes in (("Up to 16 credits, no summers", {"pace": "normal", "max_credits": 16, "summers": False}),
+                          ("Up to 18 credits, no summers", {"pace": "normal", "max_credits": 18, "summers": False}),
+                          ("Up to 18 credits, with summers", {"pace": "normal", "max_credits": 18, "summers": True}),
+                          ("Fast: 18 credits, summers, and free space now", {"pace": "fast"}),
+                          ("Maximum: 21 credits, summers, and free space now", {"pace": "max"})):
+        most, how = pace({**options, **changes}, e["graduate"])
+        found = make_semesters(categories, most, how, items)
+        faster.append({"name": name, "finish": found[-1]["term"] if found else ""})
+    if e["graduate"]:
+        faster = [{**faster[-1], "name": "As fast as possible"}]
+    too_soon = bool(semesters and e["min_semesters"] and regular_semesters(
+        first_term(categories), semesters[-1]["term"]) < int(e["min_semesters"]))
+    terms = [s["term"] for s in semesters]
+    left_items = items_left(categories)
+    # Planning uses the report. The other pages also count courses the student got into.
+    e = with_added_courses(e, categories, options["added"])
+    return render_template(
+        "result.html", e=e, o=options, plan=plan, categories=make_categories(e, plan), limit=limit, curriculum=curriculum(e["start"]),
+        semesters=semesters, minor=minor, faster=faster, too_soon=too_soon, now=now, error=error, page=page,
+        minors=[] if e["graduate"] else compare_minors(categories, e["program"], limit, choices),
+        terms=upcoming_terms(categories), left_items=left_items,
+        comparison=side_by_side(categories, options["compare"], limit, choices) if options["compare"] else None,
+        universities=UNIVERSITIES, known_university=options["university"] in ACCEPTED,
+        matches=find_matches(categories, options),
+        labels={i["id"]: i["label"] for i in items},
+        late=[t for t in (options["abroad_term"], options["electives_term"]) if t and t not in terms],
+        percent=round(100 * e["done"] / e["total"]), soon=round(100 * (e["done"] + e["progress"]) / e["total"]),
+        current=[c for cat in categories for c in cat["progress_courses"]],
+        state="" if g.user else signer.dumps(state))
+
+
+@app.get("/")
+def home():
+    return render_template("home.html", saved=bool(g.user and accounts.load_plan(g.user["id"])))
+
+
+@app.post("/result")
+def result():
+    """Read the uploaded report in memory. The file is never saved."""
+    file = request.files.get("report")
+    if not file or not file.filename:
+        return sorry("Choose your Degree Evaluation Report first.")
+    data = file.read()
+    if not data.startswith(b"%PDF"):
+        return sorry("That file isn't a PDF. Save the report as a PDF and try again.")
+    try:
+        evaluation = read_evaluation(io.BytesIO(data))
+    except NotAnEvaluation as error:
+        return sorry(ERRORS[str(error)])
+    except Exception:
+        app.logger.warning("A PDF could not be read")
+        return sorry("We couldn't read that PDF. Save the report as a PDF again and retry.")
+    old = accounts.load_plan(g.user["id"]) if g.user else None
+    state = {"evaluation": evaluation, "options": old["options"] if old else dict(DEFAULTS)}
+    if g.user:
+        accounts.save_plan(g.user["id"], state)
+        return redirect(url_for("my_plan"))
+    return show_plan(state)
+
+
+@app.get("/plan")
+def my_plan():
+    state = read_state() if g.user else None
+    return show_plan(state) if state else redirect(url_for("home"))
+
+
+@app.post("/plan")
+def change_plan():
+    state = read_state()
+    if not state:
+        return sorry("Upload your report again to continue.")
+    options = state["options"] = {**DEFAULTS, **state["options"]}
+    page = request.form.get("page") if request.form.get("page") in ("study", "completed", "abroad") else "whatif"
+    error = apply_change(state, options, request.form)
+    if g.user and not error:
+        accounts.save_plan(g.user["id"], state)
+        return redirect(url_for("my_plan", _anchor=page))
+    return show_plan(state, error, page)
+
+
+def apply_change(state, options, form):
+    """Make one change the student asked for. Returns a message if it can't be done."""
+    categories = make_categories(state["evaluation"], find_plan(state["evaluation"]))
+    terms, action = upcoming_terms(categories), form.get("action", "")
+    if action == "settings":
+        if options["pace"] == "normal":
+            options["max_credits"] = min(max(form.get("max_credits", type=int) or 0, 0), MOST_CREDITS)
+            options["summers"] = bool(form.get("summers"))
+        options["electives_term"] = form.get("electives_term") if form.get("electives_term") in terms else ""
+    elif action == "abroad":
+        options["abroad_term"] = form.get("abroad_term") if form.get("abroad_term") in terms else ""
+        university, similar = find_university(form.get("university", ""))
+        listed, country = university in {u["name"] for u in UNIVERSITIES}, form.get("country", "").strip()[:40]
+        if university and not listed and not country:
+            return (f"Did you mean {' or '.join(similar)}? If it's a different one, add its country." if similar
+                    else f"{university} isn't on our list yet. Add its country to use it.")
+        options["university_country"] = "" if listed else country
+        if university != options["university"]:
+            options["university"], options["sheet"] = university, {}
+        if options["abroad_term"]:  # keep the courses already added, in the new semester
+            for added in options["added"]:
+                if added["kind"] == "abroad":
+                    added["term"] = options["abroad_term"]
+    elif action == "add_abroad":
+        return add_abroad(categories, options, form)
+    elif action == "sheet":
+        file = request.files.get("sheet")
+        if not options["university"]:
+            return "Choose your university first."
+        if not file or not file.filename:
+            return "Choose the Excel sheet first."
+        try:
+            courses = read_courses(file.read())
+        except BadSheet as error:
+            return str(error)
+        options["sheet"] = {"total": len(courses), "courses": useful_courses(
+            items_left(categories), taken_codes(categories), options["university"], courses)}
+    elif action == "no_sheet":
+        options["sheet"] = {}
+    elif action == "pace":
+        options["pace"] = form.get("pace") if form.get("pace") in ("fast", "max") else "normal"
+    elif action == "minor":
+        options["minor"] = options["compare"] = form.get("minor", "")[:60]
+    elif action == "compare":
+        options["compare"] = form.get("minor", "")[:60]
+    elif action == "skip":
+        return skip_course(state, categories, options, form)
+    elif action == "unskip":
+        options["skips"] = [s for s in options["skips"] if s[:2] != [form.get("id"), form.get("term")]]
+    elif action == "open":
+        options["closed"] = [c for c in options["closed"] if c != [form.get("id"), form.get("season")]]
+    elif action == "add":
+        code, credits = clean_code(form.get("code", "")), form.get("credits", type=float)
+        term = form.get("term", "")
+        if not code:
+            return "Enter a course code, like CSC460."
+        if credits is None or not 0 <= credits <= 12:
+            return "Enter the course's credits, from 0 to 12."
+        if term not in [current_term(categories), *terms]:
+            return "Choose which semester the course is in."
+        if len(options["added"]) >= 40:
+            return "You've added the most courses GradPath can hold. Remove one first."
+        items = items_left(categories)
+        replaces = form.get("for", "auto")
+        if replaces == "auto":
+            replaces = match_item(code, items)
+        elif replaces not in {i["id"] for i in items}:
+            replaces = ""
+        if replaces and any(a["for"] == replaces and not a.get("rejected") for a in options["added"]):
+            if form.get("for", "auto") != "auto":
+                return "Another course you added already covers that requirement."
+            replaces = ""
+        options["added"].append({"id": secrets.token_hex(4), "code": code, "title": form.get("title", "").strip()[:80],
+                                 "credits": credits, "term": term, "kind": "waitlist", "for": replaces,
+                                 "confirmed": form.get("kind") == "in"})
+    elif action in ("confirm", "unconfirm", "reject", "remove"):
+        if action == "remove":
+            options["added"] = [a for a in options["added"] if a["id"] != form.get("id")]
+        for added in options["added"]:
+            if added["id"] == form.get("id"):
+                added["confirmed"], added["rejected"] = action == "confirm", action == "reject"
+    return ""
+
+
+def find_matches(categories, options):
+    if not (options["abroad_term"] and options["university"]):
+        return []
+    return suggest(items_left(categories), taken_codes(categories), options["university"], options["abroad_term"],
+                   options["abroad_term"] == options["electives_term"], options["sheet"].get("courses", []))
+
+
+def add_abroad(categories, options, form):
+    """Add a course abroad. It waits for LAU's approval before it counts."""
+    term, items = options["abroad_term"], {i["id"]: i for i in items_left(categories)}
+    replaces = form.get("for", "")
+    if not term:
+        return "Choose your semester abroad first."
+    if len(options["added"]) >= 40:
+        return "You've added the most courses GradPath can hold. Remove one first."
+    offers = {m["key"]: m for row in find_matches(categories, options) if row["item"]["id"] == replaces for m in row["matches"]}
+    found = offers.get(form.get("key", ""))
+    name = found["name"][:120] if found else " ".join(form.get("title", "").split())[:80]
+    if not name:
+        return "Enter the course's name."
+    if replaces not in items:
+        return "Choose which LAU course it could count as."
+    space = items[replaces]["credits"] - sum(a["credits"] for a in options["added"]
+                                             if a["for"] == replaces and not a.get("rejected"))
+    if space <= 0:
+        return f"You already added enough for {items[replaces]['label']}. Remove a course first."
+    credits = min(found["credits"] if found else items[replaces]["credits"], space)
+    options["added"].append({"id": secrets.token_hex(4), "code": name, "title": "", "credits": credits,
+                             "term": term, "kind": "abroad", "for": replaces, "confirmed": bool(found and found["accepted"]), "rejected": False,
+                             "ects": found["ects"] if found else 0})
+    return ""
+
+
+def skip_course(state, categories, options, form):
+    """The student can't take a course in a semester. Ask why, and move the right course."""
+    course, term, reason = form.get("id", "")[:120], form.get("term", "")[:20], form.get("reason", "")
+    if len(options["skips"]) + len(options["closed"]) >= 80:
+        return "You've made the most changes GradPath can hold. Undo one first."
+    if reason == "season":
+        season = term.split()[0] if term else ""
+        other = {"Fall": "Spring", "Spring": "Fall"}.get(season)
+        if other and [course, other] in options["closed"]:
+            return f"You already said this course never opens in {other.lower()}. Undo that first."
+        if season in ("Fall", "Spring", "Summer") and [course, season] not in options["closed"]:
+            options["closed"].append([course, season])
+        return ""
+    text = {"offered": "not offered that semester", "other": "your choice"}.get(reason)
+    if reason == "conflict":
+        items, _ = add_minor(categories, options["minor"], options["added"])
+        labels = {i["id"]: i["label"] for i in items}
+        rival = form.get("with", "")[:120]
+        if not rival or rival == course:
+            return "Choose which course it clashes with."
+        moves = [[course, term, f"time conflict with {labels.get(rival, rival)}"]]
+        if rival in labels:  # courses the student is already in can't be moved
+            moves.append([rival, term, f"time conflict with {labels.get(course, course)}"])
+
+        def finish(move):
+            limit, choices = pace({**options, "skips": options["skips"] + [move]}, state["evaluation"]["graduate"])
+            semesters = make_semesters(categories, limit, choices, items)
+            last = semesters[-1]
+            return term_key(last["term"]), last["credits"]
+
+        # Move whichever course lets the student finish sooner. If it's a tie, move the one they chose.
+        options["skips"].append(min(moves, key=finish))
+        return ""
+    if not text:
+        return "Choose why you can't take it."
+    if not any(s[:2] == [course, term] for s in options["skips"]):
+        options["skips"].append([course, term, text])
+    return ""
+
+
+# ---------- accounts ----------
+
+@app.post("/save")
+def save():
+    """A visitor wants to keep their plan, so offer an account and carry the plan along."""
+    return render_template("account_form.html", mode=request.form.get("mode", "signup"), state=request.form.get("state", ""))
+
+
+@app.get("/login")
+def login_page():
+    return redirect(url_for("home")) if g.user else render_template("account_form.html", mode="login", state="")
+
+
+@app.get("/signup")
+def signup_page():
+    return redirect(url_for("home")) if g.user else render_template("account_form.html", mode="signup", state="")
+
+
+@app.post("/login")
+@app.post("/signup")
+def enter():
+    mode = request.path.strip("/")
+    email, password, state = (request.form.get(k, "") for k in ("email", "password", "state"))
+    try:
+        user_id = (accounts.log_in if mode == "login" else accounts.sign_up)(email, password)
+    except AccountError as error:
+        return render_template("account_form.html", mode=mode, state=state, email=email, error=str(error)), 400
+    start_session(user_id)
+    carried = unpack(state)
+    if carried:
+        accounts.save_plan(user_id, carried)
+    return redirect(url_for("my_plan" if accounts.load_plan(user_id) else "home"))
+
+
+@app.post("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("home"))
+
+
+@app.route("/forgot", methods=["GET", "POST"])
+def forgot():
+    """Email a link that works once, for one hour."""
+    sent = False
+    if request.method == "POST" and mail.ready():
+        user = accounts.may_ask_for_reset(request.form.get("email", "")[:254])
+        if user:
+            token = reset_signer.dumps([user["id"], user["version"]])
+            link = os.environ.get("GRADPATH_URL", request.url_root).rstrip("/") + url_for("reset", token=token)
+            try:
+                mail.send(user["email"], "Reset your GradPath password",
+                          f"Open this link to choose a new password. It works once, for one hour:\n\n{link}\n\n"
+                          "If you didn't ask for this, ignore this email.")
+            except Exception:
+                app.logger.exception("The reset email could not be sent")
+        sent = True  # the same answer either way, so nobody can test which emails have accounts
+    return render_template("forgot.html", sent=sent, ready=mail.ready())
+
+
+@app.route("/reset/<token>", methods=["GET", "POST"])
+def reset(token):
+    try:
+        user_id, version = reset_signer.loads(token, max_age=3600)
+    except BadSignature:
+        user_id = version = None
+    user = accounts.get_user(user_id) if user_id else None
+    if not user or user["version"] != version:
+        return sorry("That reset link has expired or was already used. Ask for a new one.")
+    error = ""
+    if request.method == "POST":
+        try:
+            accounts.reset_password(user_id, request.form.get("password", ""))
+            start_session(user_id)
+            return redirect(url_for("my_plan" if accounts.load_plan(user_id) else "home"))
+        except AccountError as problem:
+            error = str(problem)
+    return render_template("reset.html", token=token, error=error), 400 if error else 200
+
+
+@app.route("/suggestions", methods=["GET", "POST"])
+def suggestions():
+    """Anyone can suggest something. Only the owner's account sees the list."""
+    error, sent = "", False
+    if request.method == "POST":
+        try:
+            if session.get("suggested", 0) >= 5:
+                raise AccountError("Thanks! You've sent a few already. Try again another day.")
+            accounts.add_suggestion(request.form.get("text", ""))
+            session["suggested"], sent = session.get("suggested", 0) + 1, True
+        except AccountError as problem:
+            error = str(problem)
+    owner = os.environ.get("GRADPATH_OWNER", "").lower()
+    everything = accounts.list_suggestions() if g.user and owner and g.user["email"] == owner else None
+    return render_template("suggestions.html", error=error, sent=sent, everything=everything), 400 if error else 200
+
+
+@app.route("/account", methods=["GET", "POST"])
+def account():
+    if not g.user:
+        return redirect(url_for("login_page"))
+    message = error = ""
+    if request.method == "POST":
+        try:
+            if request.form.get("action") == "password":
+                accounts.change_password(g.user["id"], request.form.get("old", ""), request.form.get("new", ""))
+                session["version"] = accounts.get_user(g.user["id"])["version"]
+                message = "Your password is changed."
+            elif request.form.get("action") == "delete":
+                accounts.delete_account(g.user["id"], request.form.get("password", ""))
+                session.clear()
+                return redirect(url_for("home"))
+            else:
+                abort(400)
+        except AccountError as problem:
+            error = str(problem)
+    return render_template("account.html", message=message, error=error), 400 if error else 200
+
+
+@app.errorhandler(413)
+def too_large(_):
+    return sorry("That file is too big. The limit is 5 MB.", 413)
+
+
+if __name__ == "__main__":
+    app.run(use_reloader=True)

@@ -1,0 +1,1034 @@
+[
+ {
+  "name": "AI in Business",
+  "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/minor-in-ai-in-business.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 9,
+    "courses": {
+     "BDA214": {
+      "title": "AI for Business",
+      "credits": 3
+     },
+     "BDA401": {
+      "title": "Applied Machine Learning for Business",
+      "credits": 3
+     },
+     "BDA215": {
+      "title": "Responsible and Ethical AI in Organizations",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "BDA312": {
+      "title": "AI-Driven Process Automation",
+      "credits": 3
+     },
+     "ITM402": {
+      "title": "AI-enabled Business Intelligence",
+      "credits": 3
+     },
+     "BDA403": {
+      "title": "NLP and Conversational AI in Business",
+      "credits": 3
+     },
+     "ITM398B": {
+      "title": "AI-enabled Web Design",
+      "credits": 3
+     },
+     "MGT450Q": {
+      "title": "AI and the Future of Management",
+      "credits": 3
+     },
+     "MKT330": {
+      "title": "AI in Marketing",
+      "credits": 3
+     },
+     "ACC214": {
+      "title": "Managerial Accounting and AI",
+      "credits": 3
+     },
+     "BIF515": {
+      "title": "Machine Learning",
+      "credits": 3
+     },
+     "CSC462": {
+      "title": "Fundamentals of Deep Learning",
+      "credits": 3
+     },
+     "CSC463": {
+      "title": "Intro to Data Science",
+      "credits": 3
+     },
+     "COE546": {
+      "title": "Machine Learning",
+      "credits": 3
+     },
+     "COE547": {
+      "title": "Deep Learning",
+      "credits": 3
+     },
+     "COE548": {
+      "title": "Large Language Models",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": [
+   [
+    "COE547",
+    "CSC462"
+   ],
+   [
+    "BIF515",
+    "COE546"
+   ]
+  ]
+ },
+ {
+  "name": "Artificial Intelligence",
+  "source": "https://catalog.lau.edu.lb/2026-2027/schools/soe/",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 3,
+    "courses": {
+     "CSC243": {
+      "title": "Object Oriented Programming",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 6,
+    "courses": {
+     "LAS211": {
+      "title": "Prompting the Future with AI",
+      "credits": 3
+     },
+     "CSC460": {
+      "title": "Artificial Intelligence",
+      "credits": 3
+     },
+     "CSC461": {
+      "title": "Intro to Machine Learning",
+      "credits": 3
+     },
+     "CSC463": {
+      "title": "Intro to Data Science",
+      "credits": 3
+     },
+     "COE546": {
+      "title": "Machine Learning",
+      "credits": 3
+     },
+     "GNE336": {
+      "title": "",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "CSC462": {
+      "title": "Fundamentals of Deep Learning",
+      "credits": 3
+     },
+     "CSC464": {
+      "title": "Deep Learning for NLP",
+      "credits": 3
+     },
+     "COE543": {
+      "title": "Intelligent Data Processing",
+      "credits": 3
+     },
+     "COE544": {
+      "title": "Intelligent Engineering Algorithms",
+      "credits": 3
+     },
+     "COE547": {
+      "title": "Deep Learning",
+      "credits": 3
+     },
+     "COE548": {
+      "title": "Large Language Models",
+      "credits": 3
+     },
+     "COE549": {
+      "title": "",
+      "credits": 3
+     },
+     "COE550": {
+      "title": "",
+      "credits": 3
+     },
+     "COE554": {
+      "title": "",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": [
+   [
+    "COE546",
+    "CSC461"
+   ],
+   [
+    "COE547",
+    "CSC462",
+    "CSC464"
+   ]
+  ]
+ },
+ {
+  "name": "Biology",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-biology.php",
+  "total": 19,
+  "groups": [
+   {
+    "credits": 19,
+    "courses": {
+     "BIO201": {
+      "title": "General Biology I",
+      "credits": 3
+     },
+     "BIO201B": {
+      "title": "General Biology I Lab",
+      "credits": 1
+     },
+     "BIO202": {
+      "title": "General Biology II",
+      "credits": 3
+     },
+     "BIO202B": {
+      "title": "General Biology II Lab",
+      "credits": 1
+     },
+     "BIO321": {
+      "title": "Genetics",
+      "credits": 3
+     },
+     "BIO345": {
+      "title": "Cell and Molecular Biology",
+      "credits": 3
+     },
+     "BIO345B": {
+      "title": "Cell and Molecular Biology Lab",
+      "credits": 1
+     },
+     "BCH301": {
+      "title": "Introduction to Biochemistry",
+      "credits": 4
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Business",
+  "source": "https://sb.lau.edu.lb/academics/programs/minor-in-business.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 12,
+    "courses": {
+     "ACC203": {
+      "title": "Financial Accounting",
+      "credits": 3
+     },
+     "FIN301": {
+      "title": "Managerial Finance",
+      "credits": 3
+     },
+     "MGT201": {
+      "title": "Introduction to Management",
+      "credits": 3
+     },
+     "MKT201": {
+      "title": "Introduction to Marketing",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "ECO201": {
+      "title": "Microeconomics",
+      "credits": 3
+     },
+     "ECO202": {
+      "title": "Macroeconomics",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "MGT301": {
+      "title": "Organizational Behavior",
+      "credits": 3
+     },
+     "MGT411": {
+      "title": "Innovation and Entrepreneurship",
+      "credits": 3
+     },
+     "MKT304": {
+      "title": "Consumer Behavior",
+      "credits": 3
+     },
+     "OPM301": {
+      "title": "Operations and Production Management",
+      "credits": 3
+     },
+     "FIN302": {
+      "title": "Financial Institutions and Markets",
+      "credits": 3
+     },
+     "FEM304": {
+      "title": "Family Business Management",
+      "credits": 3
+     },
+     "HOM304": {
+      "title": "Hotel Operations",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Computer Science",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-computer-science.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 9,
+    "courses": {
+     "CSC243": {
+      "title": "Object Oriented Programming",
+      "credits": 3
+     },
+     "CSC245": {
+      "title": "Objects and Data Abstraction",
+      "credits": 3
+     },
+     "MTH207": {
+      "title": "Discrete Structures I",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "CSC310": {
+      "title": "Algorithms and Data Structures",
+      "credits": 3
+     },
+     "CSC320": {
+      "title": "Computer Organization",
+      "credits": 3
+     },
+     "CSC326": {
+      "title": "Operating Systems",
+      "credits": 3
+     },
+     "CSC375": {
+      "title": "Database Management Systems",
+      "credits": 3
+     },
+     "CSC430": {
+      "title": "Computer Networks",
+      "credits": 3
+     },
+     "CSC490": {
+      "title": "Software Engineering",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Data Analytics",
+  "source": "https://sb.lau.edu.lb/academics/programs/minors-for-aksob-students.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 3,
+    "courses": {
+     "BDA211": {
+      "title": "Introduction to Applied Data Analytics",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "BDA311": {
+      "title": "Data Driven Design Thinking",
+      "credits": 3
+     },
+     "BDA401": {
+      "title": "Methodologies and Model Building in Data Analytics",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "CSC375": {
+      "title": "Database Management Systems",
+      "credits": 3
+     },
+     "ITM232": {
+      "title": "ERP Analytics",
+      "credits": 3
+     },
+     "ITM302": {
+      "title": "Data and Information Management",
+      "credits": 3
+     },
+     "ITM402": {
+      "title": "Business Intelligence",
+      "credits": 3
+     },
+     "ITM403": {
+      "title": "IT Project Management",
+      "credits": 3
+     },
+     "MGT401": {
+      "title": "Project Management",
+      "credits": 3
+     },
+     "MKT488": {
+      "title": "Market and Consumer Analytics",
+      "credits": 3
+     },
+     "JSC222": {
+      "title": "Digital Media Design",
+      "credits": 3
+     },
+     "JSC224": {
+      "title": "Social Media",
+      "credits": 3
+     },
+     "JSC314": {
+      "title": "Data and Society",
+      "credits": 3
+     },
+     "JSC434": {
+      "title": "Data Journalism",
+      "credits": 3
+     },
+     "BIF244": {
+      "title": "Introduction to Script Programming",
+      "credits": 3
+     },
+     "BIF524": {
+      "title": "Data Mining",
+      "credits": 3
+     },
+     "CSC498": {
+      "title": "Data Visualization",
+      "credits": 3
+     },
+     "COE418": {
+      "title": "Database Systems",
+      "credits": 3
+     },
+     "COE543": {
+      "title": "Intelligent Data Processing",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": [
+   [
+    "CSC375",
+    "COE418"
+   ]
+  ]
+ },
+ {
+  "name": "Digital Marketing",
+  "source": "https://sb.lau.edu.lb/academics/programs/minors-for-aksob-students.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 9,
+    "courses": {
+     "MKT201": {
+      "title": "Contemporary Marketing",
+      "credits": 3
+     },
+     "MKT312": {
+      "title": "Digital Marketing",
+      "credits": 3
+     },
+     "MKT332": {
+      "title": "Social Media Marketing",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "COM226": {
+      "title": "Principles of Advertising",
+      "credits": 3
+     },
+     "JSC222": {
+      "title": "Digital Media Design",
+      "credits": 3
+     },
+     "JSC224": {
+      "title": "Social Media",
+      "credits": 3
+     },
+     "TVF303": {
+      "title": "Mastering Social Media",
+      "credits": 3
+     },
+     "FEM312": {
+      "title": "Digital Entrepreneurship",
+      "credits": 3
+     },
+     "ITM303": {
+      "title": "Digital Transformation for Business",
+      "credits": 3
+     },
+     "MKT307": {
+      "title": "Digital Consumer Behavior",
+      "credits": 3
+     },
+     "MKT313": {
+      "title": "Digital Marketing Analytics",
+      "credits": 3
+     },
+     "MKT314": {
+      "title": "E-Commerce Marketing",
+      "credits": 3
+     },
+     "MKT315": {
+      "title": "Search Engine Optimization",
+      "credits": 3
+     },
+     "MKT330": {
+      "title": "AI in Marketing",
+      "credits": 3
+     },
+     "MKT334": {
+      "title": "Influencer Marketing",
+      "credits": 3
+     },
+     "COM430": {
+      "title": "Writing for Advertising and PR",
+      "credits": 3
+     },
+     "TVF403": {
+      "title": "Streaming and Digital Broadcasting",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Economics",
+  "source": "https://sb.lau.edu.lb/academics/programs/undergraduate/minor-economics/",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 12,
+    "courses": {
+     "ECO201": {
+      "title": "Microeconomics",
+      "credits": 3
+     },
+     "ECO202": {
+      "title": "Macroeconomics",
+      "credits": 3
+     },
+     "ECO305": {
+      "title": "Intermediate Microeconomics",
+      "credits": 3
+     },
+     "ECO306": {
+      "title": "Intermediate Macroeconomics",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 6,
+    "courses": {
+     "ECO304": {
+      "title": "Mathematical Methods for Economics",
+      "credits": 3
+     },
+     "ECO311": {
+      "title": "Economic Development",
+      "credits": 3
+     },
+     "ECO320": {
+      "title": "Environmental and Energy Economics",
+      "credits": 3
+     },
+     "ECO333": {
+      "title": "Comparative Economic Systems",
+      "credits": 3
+     },
+     "ECO335": {
+      "title": "International Economics",
+      "credits": 3
+     },
+     "ECO342": {
+      "title": "Labor Economics",
+      "credits": 3
+     },
+     "ECO344": {
+      "title": "Economics, Ethics and Philosophy",
+      "credits": 3
+     },
+     "ECO346": {
+      "title": "Foundations of Political Economy",
+      "credits": 3
+     },
+     "ECO402": {
+      "title": "Special Topics in Economics",
+      "credits": 3
+     },
+     "ECO420": {
+      "title": "Monetary Theory and Policy",
+      "credits": 3
+     },
+     "ECO422": {
+      "title": "Public Finance",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Fashion Marketing",
+  "source": "https://sb.lau.edu.lb/academics/programs/minors-for-aksob-students.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 9,
+    "courses": {
+     "MKT201": {
+      "title": "Contemporary Marketing",
+      "credits": 3
+     },
+     "MKT304": {
+      "title": "Consumer Behavior",
+      "credits": 3
+     },
+     "MKT325": {
+      "title": "Fashion Marketing",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "MKT302": {
+      "title": "Integrated Marketing Communications",
+      "credits": 3
+     },
+     "MKT310": {
+      "title": "Retail Marketing Strategy",
+      "credits": 3
+     },
+     "MKT312": {
+      "title": "Digital Marketing",
+      "credits": 3
+     },
+     "MKT322": {
+      "title": "Fashion Buying",
+      "credits": 3
+     },
+     "MKT324": {
+      "title": "Luxury and Fashion Branding",
+      "credits": 3
+     },
+     "MKT326": {
+      "title": "Psychology of Fashion",
+      "credits": 3
+     },
+     "MKT331": {
+      "title": "Event Marketing",
+      "credits": 3
+     },
+     "MKT334": {
+      "title": "Influencer Marketing",
+      "credits": 3
+     },
+     "FEM322": {
+      "title": "Entrepreneurial Marketing",
+      "credits": 3
+     },
+     "ART375": {
+      "title": "Fashion Photography",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Hospitality and Tourism Management",
+  "source": "https://sb.lau.edu.lb/academics/programs/minors-for-aksob-students.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 18,
+    "courses": {
+     "HOM202": {
+      "title": "Hospitality and Tourism Management",
+      "credits": 3
+     },
+     "HOM203": {
+      "title": "Food and Beverage Concept Development",
+      "credits": 3
+     },
+     "HOM205": {
+      "title": "Lodging Management",
+      "credits": 3
+     },
+     "HOM217": {
+      "title": "Housekeeping Management",
+      "credits": 1
+     },
+     "HOM231": {
+      "title": "Wine, Spirits and Cigars",
+      "credits": 1
+     },
+     "HOM239": {
+      "title": "Business Etiquette",
+      "credits": 1
+     },
+     "HOM250": {
+      "title": "Food Preparation I",
+      "credits": 3
+     },
+     "HOM321": {
+      "title": "Tourism Economic and Cultural Impact",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Innovation and Entrepreneurship",
+  "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/minor-in-innovation-and-entrepre.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 9,
+    "courses": {
+     "FEM312": {
+      "title": "Digital Entrepreneurship",
+      "credits": 3
+     },
+     "FEM333": {
+      "title": "Entrepreneurial Finance",
+      "credits": 3
+     },
+     "MGT411": {
+      "title": "Innovation and Entrepreneurship and Start-up Lab",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "FEM301": {
+      "title": "Entrepreneurship and Small Business Management",
+      "credits": 3
+     },
+     "LAS302": {
+      "title": "Inquiry for Innovation",
+      "credits": 3
+     },
+     "FEM322": {
+      "title": "Entrepreneurial Marketing",
+      "credits": 3
+     },
+     "FEM488": {
+      "title": "Frontiers in Entrepreneurship",
+      "credits": 3
+     },
+     "GNE340": {
+      "title": "Engineering Entrepreneurship",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Mathematics",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-mathematics.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {
+     "MTH201": {
+      "title": "Calculus III",
+      "credits": 3
+     },
+     "MTH207": {
+      "title": "Discrete Structures I",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "MTH311": {
+      "title": "Abstract Algebra",
+      "credits": 3
+     },
+     "MTH401": {
+      "title": "Real Analysis I",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "MTH206": {
+      "title": "Calculus IV",
+      "credits": 3
+     },
+     "MTH301": {
+      "title": "Linear Algebra",
+      "credits": 3
+     },
+     "MTH303": {
+      "title": "Numerical Methods",
+      "credits": 3
+     },
+     "MTH304": {
+      "title": "Differential Equations",
+      "credits": 3
+     },
+     "MTH305": {
+      "title": "Probability and Statistics",
+      "credits": 3
+     },
+     "MTH306": {
+      "title": "Non-Linear Dynamics and Chaos",
+      "credits": 3
+     },
+     "MTH308": {
+      "title": "Number Theory",
+      "credits": 3
+     },
+     "MTH311": {
+      "title": "Abstract Algebra",
+      "credits": 3
+     },
+     "MTH401": {
+      "title": "Real Analysis I",
+      "credits": 3
+     },
+     "MTH409": {
+      "title": "Introduction to Topology",
+      "credits": 3
+     },
+     "MTH498": {
+      "title": "Topics in Mathematics",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Photography",
+  "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/minor-in-photography.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {
+     "ART271": {
+      "title": "Introduction to Photography",
+      "credits": 3
+     },
+     "ART272": {
+      "title": "History and Theory of Photography",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "ART372": {
+      "title": "Studio Photography",
+      "credits": 3
+     },
+     "ART377": {
+      "title": "Introduction to Digital Photography",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "ART371": {
+      "title": "Black and White Analog Photography",
+      "credits": 3
+     },
+     "ART373": {
+      "title": "Architectural Photography",
+      "credits": 3
+     },
+     "ART374": {
+      "title": "Landscape Photography",
+      "credits": 3
+     },
+     "ART375": {
+      "title": "Fashion Photography",
+      "credits": 3
+     },
+     "ART379": {
+      "title": "Digital Imaging Technologies",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Psychology",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-psychology.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 3,
+    "courses": {
+     "PSY201": {
+      "title": "Introduction to Psychology",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "PSY202": {
+      "title": "Child Psychology",
+      "credits": 3
+     },
+     "PSY234": {
+      "title": "Development Across Life Span",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "PSY203": {
+      "title": "Psychology of Youth",
+      "credits": 3
+     },
+     "PSY204": {
+      "title": "Social Psychology",
+      "credits": 3
+     },
+     "PSY256": {
+      "title": "Sensation and Perception",
+      "credits": 3
+     },
+     "PSY267": {
+      "title": "Cultural Psychology",
+      "credits": 3
+     },
+     "PSY295": {
+      "title": "Theories of Learning",
+      "credits": 3
+     },
+     "PSY303": {
+      "title": "Introduction to Neuroscience",
+      "credits": 3
+     },
+     "PSY311": {
+      "title": "Exceptional Child",
+      "credits": 3
+     },
+     "PSY320": {
+      "title": "Theories of Personality",
+      "credits": 3
+     },
+     "PSY322": {
+      "title": "Mind and Behavior",
+      "credits": 3
+     },
+     "PSY335": {
+      "title": "Industrial Organizational Psychology",
+      "credits": 3
+     },
+     "PSY425": {
+      "title": "Abnormal Psychology",
+      "credits": 3
+     },
+     "PSY466": {
+      "title": "Counseling Psychology",
+      "credits": 3
+     },
+     "PSY498": {
+      "title": "Topics in Psychology",
+      "credits": 3
+     },
+     "PSY202": {
+      "title": "Child Psychology",
+      "credits": 3
+     },
+     "PSY234": {
+      "title": "Development Across Life Span",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ }
+]
