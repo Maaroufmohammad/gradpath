@@ -103,7 +103,7 @@ def items_left(categories):
 
 
 def with_added_courses(evaluation, categories, added):
-    """The report as it looks once the student's confirmed courses are counted as in progress."""
+    """The report as it looks once the student's confirmed courses are counted as in progress or completed."""
     slots = {i["id"]: i for i in items_left(categories)}
     view = deepcopy(evaluation)
     requirements = {r["name"]: r for a in view["areas"] for r in a["requirements"]}
@@ -111,18 +111,30 @@ def with_added_courses(evaluation, categories, added):
         slot = slots.get(course["for"])
         if not course["confirmed"] or not slot or slot["credits"] <= 0:
             continue
-        req = requirements[slot["name"]]
+        req, status = requirements[slot["name"]], "done" if course.get("done") else "progress"
         counts = min(slot["credits"], course["credits"])
         slot["credits"] -= counts
         req["courses"].append({"code": course["code"], "title": course["title"], "credits": course["credits"],
-                               "term": course["term"], "status": "progress"})
+                               "term": course["term"], "status": status})
         req["left"] -= counts
-        req["progress"] += counts
+        req[status] += counts
         if not req["left"]:
-            req["state"] = "progress"
+            req["state"] = "progress" if req["progress"] else "done"
         view["left"] -= counts
-        view["progress"] += counts
+        view[status] += counts
     return view
+
+
+CHANGE_MAKERS = {"LAS201", "LAS202", "LAS203", "LAS205", "LAS206", "LAS207", "LAS208", "LAS209", "LAS210", "LAS217",
+                 "LAS301", "LAS302", "LAS303", "LAS304"}
+
+
+def named_item(text, items, covered=()):
+    """The requirement whose name the student typed instead of a course code, like "change maker"."""
+    def plain(words):
+        return re.sub(r"[^a-z]", "", words.lower()).rstrip("s")
+    return next((i for i in items if i["id"] not in covered and plain(text) and plain(i["name"]) == plain(text)
+                 and not CODE.fullmatch(i["name"])), None)
 
 
 def match_item(code, items, covered=()):
@@ -134,7 +146,10 @@ def match_item(code, items, covered=()):
         return (found and code[3:4] >= found[1] and code[3:4].isdigit()
                 and any(option[:3] == code[:3] for option in item["options"]))
 
+    if re.fullmatch(r"[A-Z]{3,4}\d{3}H", code):  # an honors section counts like the course itself
+        code = code[:-1]
     rules = (lambda i: code in i["codes"], lambda i: code in i["options"], level,
+             lambda i: "change maker" in i["name"].lower() and code in CHANGE_MAKERS,
              lambda i: "any track" in i["name"].lower() and code in listed,
              lambda i: "free elective" in i["name"].lower())
     free = [i for i in items if i["id"] not in covered]
@@ -189,7 +204,7 @@ def make_semesters(categories, max_credits, options=None, items=None):
     # Courses the student added count only once confirmed: approved by LAU, or off the waitlist.
     fixed, pending = {}, {}
     for added in options["added"]:
-        if term_key(added["term"]) < term_key(now):
+        if term_key(added["term"]) < term_key(now) and not added.get("done"):
             continue
         course = {"name": added["code"], "title": added["title"], "credits": added["credits"],
                   "codes": [added["code"]], "id": added["id"], "tag": added["kind"], "elective": False}
@@ -206,7 +221,7 @@ def make_semesters(categories, max_credits, options=None, items=None):
                 waiting.append({**replaced, "credits": short})
             course["title"] = f"{added['title']} (counts as {replaced['label']})".strip()
             course["codes"] = [added["code"], *(replaced["codes"] if short <= 0 else [])]
-        if added["term"] == now:
+        if added["term"] == now or added.get("done"):
             passed |= set(course["codes"])
         else:
             fixed.setdefault(added["term"], []).append(course)
@@ -216,7 +231,7 @@ def make_semesters(categories, max_credits, options=None, items=None):
     semesters, term, fast = [], now, options["fill"]
     summers = options["summer_credits"] > 0
     if fast and can_still_add(now, options.get("today")):
-        confirmed = [a for a in options["added"] if a["confirmed"] and a["term"] == now]
+        confirmed = [a for a in options["added"] if a["confirmed"] and a["term"] == now and not a.get("done")]
         season = now.split()[0]
         blocked = skips | {(course, now) for course, closed_in in closed if closed_in == season}
         extra, busy = _add_to_current(categories, waiting, blocked, known, now,

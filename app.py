@@ -13,7 +13,7 @@ from evaluation import NotAnEvaluation, read_evaluation
 from minors import NOT_TAUGHT, add_minor, compare_minors, side_by_side
 from planner import curriculum, find_plan, make_categories, when_text
 from schedule import (DEFAULTS, SUMMER_LIMIT, can_still_add, clean_code, credit_limit, current_term, first_term, full_options,
-                      items_left, make_semesters, match_item, most_allowed, regular_semesters, term_key, upcoming_terms,
+                      items_left, make_semesters, match_item, most_allowed, named_item, regular_semesters, term_key, upcoming_terms,
                       taken_codes, with_added_courses)
 from sheet import BadSheet, read_courses
 
@@ -31,7 +31,7 @@ signer = URLSafeSerializer(app.config["SECRET_KEY"], salt="plan")
 reset_signer = URLSafeTimedSerializer(app.config["SECRET_KEY"], salt="reset")
 app.add_template_filter(when_text, "when")
 
-EXTRA = ("{} doesn't match anything left in your plan, so it's extra and your percentage stays the same. "
+EXTRA = ("{} is marked as extra, so your plan and percentage stay the same. "
          "If it does count, choose what it counts as next to the course.")
 ERRORS = {
     "transcript": "That's your transcript. GradPath needs your Degree Evaluation Report, because it also lists what's left.",
@@ -120,12 +120,13 @@ def show_plan(state, error="", page=""):
     too_soon = bool(semesters and e["min_semesters"] and regular_semesters(
         first_term(categories), semesters[-1]["term"]) < int(e["min_semesters"]))
     terms = [s["term"] for s in semesters]
-    left_items = items_left(categories)
+    covered = {a["for"] for a in options["added"] if not a.get("rejected")}
+    left_items = [i for i in items_left(categories) if i["id"] not in covered]
     # Planning uses the report. The other pages also count courses the student got into.
     e = with_added_courses(e, categories, options["added"])
     return render_template(
         "result.html", e=e, o=options, plan=plan, categories=make_categories(e, plan), limit=limit, curriculum=curriculum(e["start"]),
-        semesters=semesters, minor=minor, faster=faster, too_soon=too_soon, now=now, can_add=bool(now) and can_still_add(now), most=most_allowed(e["graduate"]), error=error, page=page,
+        semesters=semesters, minor=minor, faster=faster, too_soon=too_soon, now=now, typed=request.form if error and request.form.get("action") == "add" else {}, can_add=bool(now) and can_still_add(now), most=most_allowed(e["graduate"]), error=error, page=page,
         minors=[] if e["graduate"] else compare_minors(categories, e["program"], limit, options),
         terms=upcoming_terms(categories), left_items=left_items, not_ready=NOT_TAUGHT["minors"],
         comparison=side_by_side(categories, options["compare"], limit, options) if options["compare"] else None,
@@ -161,6 +162,9 @@ def result():
         return sorry("We couldn't read that PDF. Save the report as a PDF again and retry.")
     old = accounts.load_plan(g.user["id"]) if g.user else None
     state = {"evaluation": evaluation, "options": old["options"] if old else dict(DEFAULTS)}
+    # Courses the student added by hand may be on the new report now, so don't count them twice.
+    on_report = taken_codes(make_categories(evaluation, find_plan(evaluation)))
+    state["options"]["added"] = [a for a in state["options"].get("added", []) if a["code"] not in on_report]
     if g.user:
         accounts.save_plan(g.user["id"], state)
         return redirect(url_for("my_plan"))
@@ -180,10 +184,12 @@ def change_plan():
         return sorry("Upload your report again to continue.")
     options = state["options"] = full_options(state["options"])
     page = request.form.get("page") if request.form.get("page") in ("study", "completed", "abroad") else "whatif"
-    before = passing_percent(state)
+    before, done_before = passing_percent(state), passing_percent(state, False)
     error = apply_change(state, options, request.form)
-    after = passing_percent(state)
-    if not error and after != before:
+    after, done_after = passing_percent(state), passing_percent(state, False)
+    if not error and done_after != done_before:
+        flash(f"Updated. You've completed {done_after}%. It was {done_before}%.")
+    elif not error and after != before:
         flash(f"Updated. You'll be at {after}% once you pass the courses you're in. It was {before}%.")
     if g.user and not error:
         accounts.save_plan(g.user["id"], state)
@@ -191,11 +197,11 @@ def change_plan():
     return show_plan(state, error, page)
 
 
-def passing_percent(state):
-    """The percentage once the student passes every course they're in."""
+def passing_percent(state, with_current=True):
+    """The percentage completed, usually counting the courses the student is in now."""
     categories = make_categories(state["evaluation"], find_plan(state["evaluation"]))
     e = with_added_courses(state["evaluation"], categories, state["options"]["added"])
-    return round(100 * (e["done"] + e["progress"]) / e["total"])
+    return round(100 * (e["done"] + (e["progress"] if with_current else 0)) / e["total"])
 
 
 def apply_change(state, options, form):
@@ -251,28 +257,39 @@ def apply_change(state, options, form):
         options["closed"] = [c for c in options["closed"] if c != [form.get("id"), form.get("season")]]
     elif action == "add":
         code, credits = clean_code(form.get("code", "")), form.get("credits", type=float)
-        term = form.get("term", "")
+        term, kind = form.get("term", ""), form.get("kind")
+        items = items_left(categories)
+        covered = {a["for"] for a in options["added"] if not a.get("rejected")}
+        named = named_item(form.get("code", ""), items, covered)
+        if named:
+            code = named["name"][:40]
+        if kind == "done":
+            term = current_term(categories)
         if not code:
             return "Enter a course code, like CSC460."
+        if code in taken_codes(categories):
+            return f"{code} is already on your report, so you don't need to add it."
+        if any(a["code"] == code and not a.get("rejected") for a in options["added"]):
+            return f"You already added {code}. Change it in the list below."
         if credits is None or not 0 <= credits <= 12:
             return "Enter the course's credits, from 0 to 12."
         if term not in [current_term(categories), *terms]:
             return "Choose which semester the course is in."
         if len(options["added"]) >= 40:
             return "You've added the most courses GradPath can hold. Remove one first."
-        items = items_left(categories)
         replaces = form.get("for", "auto")
         if replaces == "auto":
-            replaces = match_item(code, items, {a["for"] for a in options["added"] if not a.get("rejected")})
+            replaces = named["id"] if named else match_item(code, items, covered)
+            if not replaces:
+                return (f"We couldn't tell what {code} counts as. Choose it under Counts as, then press Add course. "
+                        "If your plan doesn't need it, choose Extra.")
         elif replaces not in {i["id"] for i in items}:
             replaces = ""
         if replaces and any(a["for"] == replaces and not a.get("rejected") for a in options["added"]):
-            if form.get("for", "auto") != "auto":
-                return "Another course you added already covers that requirement."
-            replaces = ""
+            return "Another course you added already covers that requirement."
         options["added"].append({"id": secrets.token_hex(4), "code": code, "title": form.get("title", "").strip()[:80],
                                  "credits": credits, "term": term, "kind": "waitlist", "for": replaces,
-                                 "confirmed": form.get("kind") == "in"})
+                                 "confirmed": kind in ("in", "done"), "done": kind == "done"})
         if not replaces:
             flash(EXTRA.format(code))
     elif action == "count_as":
@@ -284,12 +301,14 @@ def apply_change(state, options, form):
         for added in options["added"]:
             if added["id"] == form.get("id"):
                 added["for"] = replaces
-    elif action in ("confirm", "unconfirm", "reject", "remove"):
+    elif action in ("confirm", "unconfirm", "reject", "remove", "passed"):
         if action == "remove":
             options["added"] = [a for a in options["added"] if a["id"] != form.get("id")]
         for added in options["added"]:
             if added["id"] == form.get("id"):
-                added["confirmed"], added["rejected"] = action == "confirm", action == "reject"
+                was_done = added.get("done")
+                added["done"], added["rejected"] = action == "passed", action == "reject"
+                added["confirmed"] = action in ("confirm", "passed") or bool(was_done)  # Undo goes back one step
                 if action == "confirm" and not added["for"]:
                     flash(EXTRA.format(added["code"]))
     return ""
