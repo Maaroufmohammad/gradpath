@@ -9,6 +9,7 @@
   <span><strong>{{ a.code }}</strong> {{ a.title }} <span class="muted">{{ a.term }}, {{ a.credits|cr }} credits{{ ", " ~ (a.ects|cr) ~ " ECTS" if a.ects }}, {{ "counts as " ~ labels.get(a["for"], a["for"].split("#")[0]) if a["for"] else "extra" }}</span></span>
   <span class="tag {{ 'done' if a.confirmed else 'no' if a.rejected else 'progress' }}">{{ state_name }}</span>
   {% if a.confirmed or a.rejected %}{% set choices = [("unconfirm", "Undo")] %}{% elif kind == "abroad" %}{% set choices = [("confirm", "LAU accepted it"), ("reject", "Not accepted")] %}{% else %}{% set choices = [("confirm", "I got in")] %}{% endif %}
+  {% if kind == "waitlist" and not a["for"] and left_items %}<form class="count" action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden("count_as", page) }}<input type="hidden" name="id" value="{{ a.id }}"><select name="for" aria-label="What {{ a.code }} counts as" required><option value="">Counts as…</option>{% for i in left_items %}<option value="{{ i.id }}">{{ i.label }}</option>{% endfor %}</select><button>Save</button></form>{% endif %}
   {% for action, text in choices %}<form action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden(action, page) }}<input type="hidden" name="id" value="{{ a.id }}"><button>{{ text }}</button></form>{% endfor %}
   <form action="{{ url_for('change_plan') }}#{{ page }}" method="post">{{ hidden("remove", page) }}<input type="hidden" name="id" value="{{ a.id }}"><button class="link" aria-label="Remove {{ a.code }}">Remove</button></form>
 </div>{% endfor %}
@@ -27,6 +28,7 @@
 <nav class="tabs" aria-label="Your degree">
   <a href="#progress">Progress</a><a href="#left">What's left</a><a href="#study">Study plan</a><a href="#whatif">What if</a><a href="#abroad">Study abroad</a><a href="#completed">Completed / In progress</a>
 </nav>
+{% for text in get_flashed_messages() %}<p class="good" role="status">{{ text }}</p>{% endfor %}
 {% if not e.adds_up %}<p class="error">These don't add up to {{ e.total|cr }} credits, so check this page against your report.</p>{% endif %}
 
 
@@ -34,7 +36,7 @@
   <div class="hero big">{{ ring() }}
     <div><h1>{{ percent }}% completed</h1>
     <p class="lead">{{ e.program }}{% if e.start %}, {{ curriculum }} curriculum ({{ e.start }}){% endif %}.</p>
-    {% if e.progress %}<p class="soon-text"><strong>{{ soon }}%</strong> once you pass the courses you're in</p>{% endif %}
+    {% if e.progress %}<p class="soon-text"><strong>{{ soon }}%</strong> once you pass the courses you're in, up from {{ percent }}%</p>{% endif %}
     {{ numbers() }}
     {% if semesters %}<p class="finish">You could finish in <strong>{{ semesters[-1].term }}</strong>{% if minor %}, with a minor in {{ minor.name }}{% endif %}. <a href="#study">See my study plan</a></p>{% endif %}</div>
   </div>
@@ -69,17 +71,22 @@
 
 <section class="page" id="study">
 <h1>Suggested study plan</h1>
-{% if semesters %}<p class="lead">You could finish in <strong>{{ semesters[-1].term }}</strong>{% if minor %}, with a minor in {{ minor.name }}{% endif %}. Up to {{ limit }} credits a semester{{ " and 9 in summer" if o.summers or o.pace != "normal" else ", no summer courses" }}.</p>
+{% if semesters %}<p class="lead">You could finish in <strong>{{ semesters[-1].term }}</strong>{% if minor %}, with a minor in {{ minor.name }}{% endif %}. Up to {{ limit }} credits a semester{{ " and " ~ o.summer_credits ~ " in summer" if o.summer_credits else ", no summer courses" }}.</p>
 {% else %}<p class="lead">There's nothing left to plan.</p>{% endif %}
 {% if error and page == "study" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-<form class="switch" action="{{ url_for('change_plan') }}#study" method="post">{{ hidden("pace", "study") }}
-  <button name="pace" value="normal" aria-pressed="{{ 'true' if o.pace == 'normal' else 'false' }}">My own pace</button><button name="pace" value="fast" aria-pressed="{{ 'true' if o.pace == 'fast' else 'false' }}">Fast{{ " (18 credits)" if not e.graduate }}</button>{% if not e.graduate %}<button name="pace" value="max" aria-pressed="{{ 'true' if o.pace == 'max' else 'false' }}">Maximum (21 credits)</button>{% endif %}
+<form class="card settings" action="{{ url_for('change_plan') }}#study" method="post">{{ hidden("credits", "study") }}
+  <div><label for="max">Most credits, fall and spring</label>
+    <select id="max" name="max_credits">{% for n in range(6, most + 1) %}<option value="{{ n }}" {{ "selected" if limit == n }}>{{ n }} credits</option>{% endfor %}</select></div>
+  <div><label for="summax">Most credits, summer</label>
+    <select id="summax" name="summer_credits"><option value="0">No summer courses</option>{% for n in range(3, 10) %}<option value="{{ n }}" {{ "selected" if o.summer_credits == n }}>{{ n }} credits</option>{% endfor %}</select></div>
+  {% if can_add %}<label class="check"><input type="checkbox" name="fill" {{ "checked" if o.fill }}> Also fill free space in {{ now }}</label>{% elif o.fill %}<input type="hidden" name="fill" value="on">{% endif %}
+  <button class="primary">Update my plan</button>
 </form>
 {% if too_soon %}<p class="error">This finishes sooner than LAU's minimum of {{ e.min_semesters }} regular semesters, so you may need another one.</p>{% endif %}
 {% for t in late %}<p class="error">You finish before {{ t }}, so that semester isn't in your plan.</p>{% endfor %}
 {% if not plan %}<p class="error">We don't have LAU's suggested plan for your program and starting year yet. This order is GradPath's own estimate: lower-numbered courses come first. Check prerequisites before you use it.</p>{% endif %}
 
-{% if o.pace != "normal" %}<p class="hint">This is a heavy plan with no breaks.{% if o.pace == "max" %} More than 18 credits can cost extra and may need approval, so ask first.{% endif %} Check that each course is offered that semester, especially in summer. If a class is full, join the waitlist and add it on the Completed / In progress page.</p>{% endif %}
+{% if limit > 18 or o.summer_credits or o.fill %}<p class="hint">{% if limit > 18 %}More than 18 credits can cost extra and may need approval, so ask first. {% endif %}Check that each course is offered that semester, especially in summer. If a class is full, join the waitlist and add it on the Completed / In progress page.</p>{% endif %}
 <div class="terms">
 {% for s in semesters %}
   <section class="group"><h3>{{ s.term }} <small>{{ s.credits|cr }} credits</small></h3>
@@ -117,13 +124,9 @@
 <form class="card settings" action="{{ url_for('change_plan') }}#study" method="post">{{ hidden("settings", "study") }}
   <div><label for="elec">Semester with only electives</label>
     <select id="elec" name="electives_term"><option value="">None</option>{% for t in terms if not t.startswith("Summer") %}<option {{ "selected" if o.electives_term == t }}>{{ t }}</option>{% endfor %}</select></div>
-  {% if o.pace != "normal" %}<p class="muted check">You chose a faster pace on the Study plan page, so GradPath sets the credits and summers.</p>
-  {% else %}<div><label for="max">Most credits per semester</label>
-    <select id="max" name="max_credits"><option value="0">Usual ({{ 9 if e.graduate else 16 }})</option>{% for n in range(6, 22) %}<option {{ "selected" if o.max_credits == n }}>{{ n }}</option>{% endfor %}</select></div>
-  <label class="check"><input type="checkbox" name="summers" {{ "checked" if o.summers }}> Use summer courses (up to 9 credits)</label>{% endif %}
   <button class="primary">Generate new study plan</button>
 </form>
-{% if semesters %}<section class="group scroll"><table class="sums"><thead><tr><th>Pace</th><th>You finish in</th></tr></thead>
+{% if semesters %}<section class="group scroll"><table class="sums"><thead><tr><th>Credits per semester</th><th>You finish in</th></tr></thead>
 <tbody>{% for f in faster %}<tr><td>{{ f.name }}</td><td>{{ f.finish }}</td></tr>{% endfor %}</tbody></table></section>
 {% endif %}
 {% if minors %}
