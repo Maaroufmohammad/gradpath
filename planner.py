@@ -11,6 +11,7 @@ HERE = Path(__file__).parent
 PLANS = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((HERE / "plans").glob("*.json"))]
 PREREQUISITES, COREQUISITES, TITLES = (json.loads((HERE / f"{name}.json").read_text(encoding="utf-8"))
                                         for name in ("prerequisites", "corequisites", "titles"))
+ASIDE = "Not part of the degree"
 SEASONS = {"F": "Fall", "S": "Spring", "M": "Summer"}
 CODE = re.compile(r"\b([A-Z]{3})\s?(\d{3}[A-Z]?)\b")
 COMMON = {"elective", "electives", "course", "courses", "requirement", "requirements", "free", "cr",
@@ -111,7 +112,7 @@ def make_categories(evaluation, plan):
             groups.setdefault(about["category"], []).append({**req, **about, "slots": slots})
             if area["note"] and not own_notes:
                 notes[about["category"]] = area["note"]
-    return [{
+    categories = [{
         "name": name,
         "requirements": reqs,
         "note": notes.get(name, ""),
@@ -121,3 +122,14 @@ def make_categories(evaluation, plan):
         "done_courses": [c for r in reqs for c in r["courses"] if c["status"] == "done"],
         "progress_courses": [c for r in reqs for c in r["courses"] if c["status"] == "progress"],
     } for name, reqs in groups.items() if reqs]
+    # The minor's courses and extra ones aren't part of the degree, but the student has taken them.
+    minor = [{**c, "minor": True} for c in evaluation.get("minor_courses", [])]
+    aside = {c["code"]: c for c in [*evaluation.get("extra", []), *minor] if c["code"] not in taken}
+    if aside:
+        empty = {"done": 0, "progress": 0, "left": 0, "need": 0, "note": ""}
+        categories.append({**empty, "name": ASIDE, "open": False, "aside": True, "done_courses": [], "progress_courses": [],
+                           "requirements": [{**empty, "name": ASIDE, "state": "done", "courses": list(aside.values())}]})
+    failed = [f["course"] for f in evaluation.get("failed", [])]
+    if failed and categories:  # still the current semester, even if every course in it was failed
+        categories[0]["failed"] = failed
+    return categories

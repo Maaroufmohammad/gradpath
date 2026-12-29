@@ -25,9 +25,19 @@ def next_term(term, summers=False):
     return f"Summer {year}" if season == "Spring" and summers else f"Fall {year}"
 
 
+def term_today(today=None):
+    """The semester whose registration has already closed, for students with no courses yet."""
+    today = today or date.today()
+    for season in ("Fall", "Summer", "Spring"):
+        if today > date(today.year, *LAST_DAY_TO_ADD[season]):
+            return f"{season} {today.year}"
+    return f"Fall {today.year - 1}"
+
+
 def current_term(categories):
     terms = [c["term"] for cat in categories for r in cat["requirements"] for c in r["courses"]]
-    return max(terms, key=term_key) if terms else ""
+    terms += [c["term"] for cat in categories for c in cat.get("failed", [])]
+    return max(terms, key=term_key) if terms else term_today()
 
 
 def first_term(categories):
@@ -173,6 +183,34 @@ def _comes_first(a, b):
     return False
 
 
+def is_lab_of(lab, course):
+    """A lab goes with its course: CSC243B with CSC243, or a 1-credit course LAU lists as taken together."""
+    return any(b != a and (b[:-1] == a and b[-1] in "BL" or lab["credits"] <= 1 and a in COREQUISITES.get(b, []))
+               for a in course["codes"] for b in lab["codes"] if len(lab["codes"]) == 1 and len(course["codes"]) == 1)
+
+
+def _with_labs(waiting, moved):
+    """Join each course and its lab, so they land in the same semester. If the student moved one of them, leave both alone."""
+    joined, used = [], set()
+    for course in waiting:
+        if course["id"] in used or course["id"] in moved:
+            continue
+        labs = [i for i in waiting if i is not course and i["id"] not in used | moved and is_lab_of(i, course)]
+        if not labs or any(is_lab_of(course, other) for other in waiting):
+            continue
+        parts = [course, *labs]
+        codes = [c for p in parts for c in p["codes"]]
+        used |= {p["id"] for p in parts}
+        joined.append({**course, "codes": codes, "credits": sum(p["credits"] for p in parts), "parts": parts,
+                       "needs": [n for n in dict.fromkeys(n for p in parts for n in p["needs"]) if n not in codes],
+                       "checked": all(p["checked"] for p in parts), "elective": all(p["elective"] for p in parts), "order": min(p["order"] for p in parts)})
+    return sorted([i for i in waiting if i["id"] not in used] + joined, key=lambda i: i["order"])
+
+
+def _apart(courses):
+    return [p for c in courses for p in c.get("parts", [c])]
+
+
 def _ready(item, waiting, passed, known):
     if not all(n in passed or n not in known for n in item["needs"]):
         return False
@@ -188,7 +226,8 @@ def _add_to_current(categories, waiting, skips, known, now, limit, confirmed):
                   if CODE.fullmatch(c["code"])]
     taking = finished | {c["code"] for c in current}
     ready = [i for i in waiting if (i["id"], now) not in skips and _ready(i, waiting + unfinished, finished, known)
-             and all(n in taking or n not in known for code in i["codes"] for n in COREQUISITES.get(code, []))]
+             and all(n in taking or n in i["codes"] or n not in known
+                     for code in i["codes"] for n in COREQUISITES.get(code, []))]
     return _fill(ready, limit - busy, waiting), busy
 
 
@@ -204,7 +243,8 @@ def make_semesters(categories, max_credits, options=None, items=None):
     # Courses the student added count only once confirmed: approved by LAU, or off the waitlist.
     fixed, pending = {}, {}
     for added in options["added"]:
-        if term_key(added["term"]) < term_key(now) and not added.get("done"):
+        past = term_key(added["term"]) < term_key(now)
+        if past and not added["confirmed"]:
             continue
         course = {"name": added["code"], "title": added["title"], "credits": added["credits"],
                   "codes": [added["code"]], "id": added["id"], "tag": added["kind"], "elective": False}
@@ -221,26 +261,30 @@ def make_semesters(categories, max_credits, options=None, items=None):
                 waiting.append({**replaced, "credits": short})
             course["title"] = f"{added['title']} (counts as {replaced['label']})".strip()
             course["codes"] = [added["code"], *(replaced["codes"] if short <= 0 else [])]
-        if added["term"] == now or added.get("done"):
+        if past or added["term"] == now or added.get("done"):
             passed |= set(course["codes"])
         else:
             fixed.setdefault(added["term"], []).append(course)
 
     skips = {tuple(s[:2]) for s in options["skips"]}  # (course, semester), then the reason
     closed = {tuple(c) for c in options["closed"]}  # (course, season it isn't offered in)
+    waiting = _with_labs(waiting, {i for i, _ in skips | closed})
     semesters, term, fast = [], now, options["fill"]
     summers = options["summer_credits"] > 0
     if fast and can_still_add(now, options.get("today")):
         confirmed = [a for a in options["added"] if a["confirmed"] and a["term"] == now and not a.get("done")]
         season = now.split()[0]
         blocked = skips | {(course, now) for course, closed_in in closed if closed_in == season}
+        failed = {c["code"] for cat in categories for c in cat.get("failed", [])}
+        blocked |= {(i["id"], now) for i in waiting if failed & {*i["codes"]}}  # retake it later, not now
         extra, busy = _add_to_current(categories, waiting, blocked, known, now,
                                       options["summer_credits"] if now.startswith("Summer") else max_credits, confirmed)
         if extra:
             waiting = [i for i in waiting if not any(i is x for x in extra)]
             passed |= {code for c in extra for code in c["codes"]}
-            semesters.append({"term": now, "courses": extra, "credits": busy + sum(c["credits"] for c in extra),
+            semesters.append({"term": now, "courses": _apart(extra), "credits": busy + sum(c["credits"] for c in extra),
                               "kind": "now", "busy": busy, "pending": [], "over": False})
+    stuck = 0
     while (waiting or fixed) and len(semesters) < 40:
         term = next_term(term, summers)
         # A course added to a summer is kept even if the plan has no other summer courses.
@@ -261,7 +305,7 @@ def make_semesters(categories, max_credits, options=None, items=None):
         def together(item, others):
             """Labs and similar courses must come with, or after, the course they go with."""
             taking = passed | {c for other in others for c in other["codes"]}
-            return all(n in taking or n not in known for code in item["codes"] for n in COREQUISITES.get(code, []))
+            return all(n in taking or n in item["codes"] or n not in known for code in item["codes"] for n in COREQUISITES.get(code, []))
 
         placed = []
         if fast:
@@ -280,12 +324,17 @@ def make_semesters(categories, max_credits, options=None, items=None):
                     total += item["credits"]
                     added_one = True
         if not placed and not chosen and not kind and candidates and not term.startswith("Summer"):
-            placed, total = [candidates[0]], candidates[0]["credits"]  # bigger than the limit
+            stuck += 1
+            if ready or stuck > 3:  # bigger than the limit, or courses that wait for each other
+                placed = [(ready or candidates)[0]]
+                total = placed[0]["credits"]
+        if placed:
+            stuck = 0
         waiting = [i for i in waiting if not any(i is p for p in placed)]
         chosen = chosen + placed
         passed |= {code for c in chosen for code in c["codes"]}
         if chosen or kind or not term.startswith("Summer"):
-            semesters.append({"term": term, "courses": chosen, "credits": total, "kind": kind,
+            semesters.append({"term": term, "courses": _apart(chosen), "credits": total, "kind": kind,
                               "pending": pending.get(term, []), "over": total > limit})
     return semesters
 

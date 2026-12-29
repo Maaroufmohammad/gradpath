@@ -1,6 +1,7 @@
 import io
 import os
 import secrets
+from copy import deepcopy
 
 from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 from itsdangerous import BadSignature, URLSafeSerializer, URLSafeTimedSerializer
@@ -9,8 +10,8 @@ import accounts
 import mail
 from abroad import ACCEPTED, UNIVERSITIES, find_university, suggest, useful_courses
 from accounts import AccountError
-from evaluation import NotAnEvaluation, read_evaluation
-from minors import NOT_TAUGHT, add_minor, compare_minors, side_by_side
+from evaluation import NotAnEvaluation, fail_course, read_evaluation, unfail_course
+from minors import MINORS, NOT_TAUGHT, add_minor, compare_minors, minor_choices, own_minor, side_by_side
 from planner import curriculum, find_plan, make_categories, when_text
 from schedule import (DEFAULTS, SUMMER_LIMIT, can_still_add, clean_code, credit_limit, current_term, first_term, full_options,
                       items_left, make_semesters, match_item, most_allowed, named_item, regular_semesters, term_key, upcoming_terms,
@@ -34,8 +35,8 @@ app.add_template_filter(when_text, "when")
 EXTRA = ("{} is marked as extra, so your plan and percentage stay the same. "
          "If it does count, choose what it counts as next to the course.")
 ERRORS = {
-    "transcript": "That's your transcript. GradPath needs your Degree Evaluation Report, because it also lists what's left.",
-    "unknown": "We couldn't find an LAU Degree Evaluation Report in that file.",
+    "transcript": "That's your transcript. GradPath needs your CAPP degree evaluation, because it also lists what's left. On the LAU Portal, open My Courses, then CAPP Degree.",
+    "unknown": "That PDF isn't an LAU degree evaluation. On the LAU Portal, open My Courses, then CAPP Degree, and save that page as a PDF.",
 }
 
 
@@ -109,7 +110,8 @@ def show_plan(state, error="", page=""):
     plan = find_plan(e)
     categories = make_categories(e, plan)
     limit = credit_limit(options, e["graduate"])
-    items, minor = add_minor(categories, options["minor"], options["added"])
+    choices = minor_choices(e)
+    items, minor = add_minor(categories, options["minor"], options["added"], choices)
     semesters = make_semesters(categories, limit, options, items)
     now = current_term(categories)
     faster = []
@@ -123,19 +125,21 @@ def show_plan(state, error="", page=""):
     covered = {a["for"] for a in options["added"] if not a.get("rejected")}
     left_items = [i for i in items_left(categories) if i["id"] not in covered]
     # Planning uses the report. The other pages also count courses the student got into.
+    progress = count_progress(state)
     e = with_added_courses(e, categories, options["added"])
     return render_template(
         "result.html", e=e, o=options, plan=plan, categories=make_categories(e, plan), limit=limit, curriculum=curriculum(e["start"]),
         semesters=semesters, minor=minor, faster=faster, too_soon=too_soon, now=now, typed=request.form if error and request.form.get("action") == "add" else {}, can_add=bool(now) and can_still_add(now), most=most_allowed(e["graduate"]), error=error, page=page,
-        minors=[] if e["graduate"] else compare_minors(categories, e["program"], limit, options),
+        minors=[] if e["graduate"] else compare_minors(categories, choices, limit, options),
+        own_minor=own_minor(e), progress=progress,
         terms=upcoming_terms(categories), left_items=left_items, not_ready=NOT_TAUGHT["minors"],
-        comparison=side_by_side(categories, options["compare"], limit, options) if options["compare"] else None,
+        comparison=side_by_side(categories, options["compare"], limit, options, choices) if options["compare"] else None,
         universities=UNIVERSITIES, known_university=options["university"] in ACCEPTED,
         matches=find_matches(categories, options),
         labels={i["id"]: i["label"] for i in items},
         late=[t for t in (options["abroad_term"], options["electives_term"]) if t and t not in terms],
-        percent=round(100 * e["done"] / e["total"]), soon=round(100 * (e["done"] + e["progress"]) / e["total"]),
-        current=[c for cat in categories for c in cat["progress_courses"]],
+        percent=progress["total"]["percent"], soon=progress["total"]["soon"],
+        current=[c for cat in categories for r in cat["requirements"] for c in r["courses"] if c["status"] == "progress"],
         state="" if g.user else signer.dumps(state))
 
 
@@ -144,27 +148,60 @@ def home():
     return render_template("home.html", saved=bool(g.user and accounts.load_plan(g.user["id"])))
 
 
-@app.post("/result")
-def result():
-    """Read the uploaded report in memory. The file is never saved."""
-    file = request.files.get("report")
-    if not file or not file.filename:
-        return sorry("Choose your Degree Evaluation Report first.")
+class BadReport(ValueError):
+    pass
+
+
+def read_report(file):
+    """Read an uploaded report in memory. The file is never saved."""
     data = file.read()
     if not data.startswith(b"%PDF"):
-        return sorry("That file isn't a PDF. Save the report as a PDF and try again.")
+        raise BadReport("That file isn't a PDF. Save your CAPP degree evaluation as a PDF and try again.")
     try:
-        evaluation = read_evaluation(io.BytesIO(data))
+        return read_evaluation(io.BytesIO(data))
     except NotAnEvaluation as error:
-        return sorry(ERRORS[str(error)])
+        raise BadReport(ERRORS[str(error)])
     except Exception:
         app.logger.warning("A PDF could not be read")
-        return sorry("We couldn't read that PDF. Save the report as a PDF again and retry.")
-    old = accounts.load_plan(g.user["id"]) if g.user else None
-    state = {"evaluation": evaluation, "options": old["options"] if old else dict(DEFAULTS)}
+        raise BadReport("We couldn't read that PDF. Save your CAPP degree evaluation as a PDF again and retry.")
+
+
+def with_new_report(evaluation, old):
+    """Start a plan from a report, keeping the student's earlier choices."""
+    state = {"evaluation": evaluation, "options": full_options(old["options"]) if old else deepcopy(DEFAULTS)}
+    # Start with the minor on the report, unless the student already chose to drop or switch it.
+    if evaluation["minor"] and not (old and old["evaluation"].get("minor") == evaluation["minor"]):
+        state["options"]["minor"], state["options"]["compare"] = own_minor(evaluation), ""
+    if state["options"]["minor"] not in {m["name"] for m in minor_choices(evaluation)}:
+        state["options"]["minor"] = ""  # they moved into that major
     # Courses the student added by hand may be on the new report now, so don't count them twice.
-    on_report = taken_codes(make_categories(evaluation, find_plan(evaluation)))
-    state["options"]["added"] = [a for a in state["options"].get("added", []) if a["code"] not in on_report]
+    categories = make_categories(evaluation, find_plan(evaluation))
+    on_report, spots, used = taken_codes(categories), items_left(categories), set()
+    kept = []
+    for added in state["options"]["added"]:
+        if added["code"] in on_report:
+            continue
+        if added["for"] and (added["for"] not in {i["id"] for i in spots} or added["for"] in used):
+            added["for"] = "" if added["kind"] == "abroad" else match_item(added["code"], spots, used)
+        if not added.get("rejected"):
+            used.add(added["for"])
+        if added["for"] or added["kind"] != "abroad":
+            kept.append(added)
+    state["options"]["added"] = kept
+    return state
+
+
+@app.post("/result")
+def result():
+    file = request.files.get("report")
+    if not file or not file.filename:
+        return sorry("Choose the PDF of your CAPP degree evaluation first.")
+    old = accounts.load_plan(g.user["id"]) if g.user else None
+    try:
+        evaluation = read_report(file)
+    except BadReport as error:
+        return sorry(str(error))
+    state = with_new_report(evaluation, old)
     if g.user:
         accounts.save_plan(g.user["id"], state)
         return redirect(url_for("my_plan"))
@@ -183,11 +220,13 @@ def change_plan():
     if not state:
         return sorry("Upload your report again to continue.")
     options = state["options"] = full_options(state["options"])
-    page = request.form.get("page") if request.form.get("page") in ("study", "completed", "abroad") else "whatif"
+    page = request.form.get("page") if request.form.get("page") in ("study", "completed", "abroad", "progress") else "whatif"
     before, done_before = passing_percent(state), passing_percent(state, False)
     error = apply_change(state, options, request.form)
     after, done_after = passing_percent(state), passing_percent(state, False)
-    if not error and done_after != done_before:
+    if request.form.get("action") == "minor":
+        pass  # it already has its own message
+    elif not error and done_after != done_before:
         flash(f"Updated. You've completed {done_after}%. It was {done_before}%.")
     elif not error and after != before:
         flash(f"Updated. You'll be at {after}% once you pass the courses you're in. It was {before}%.")
@@ -197,11 +236,37 @@ def change_plan():
     return show_plan(state, error, page)
 
 
+def count_progress(state):
+    """Credits done, in progress and left for the major, the minor, and both together."""
+    e, options = state["evaluation"], full_options(state["options"])
+    categories = make_categories(e, find_plan(e))
+    _, minor = add_minor(categories, options["minor"], options["added"], minor_choices(e))
+    view = with_added_courses(e, categories, options["added"])
+    major = {key: view[key] for key in ("done", "progress", "left", "total")}
+    parts = {"major": major, "minor": None, "total": dict(major)}
+    if minor:
+        finished = {c["code"] for cat in categories for r in cat["requirements"] for c in r["courses"] if c["status"] == "done"}
+        finished |= {a["code"] for a in options["added"] if a.get("done")}
+        def add_up(courses, status):
+            return sum(c["credits"] for c in courses if (c["code"] in finished) == (status == "done"))
+        outside = [c for c in minor["have"] if c["outside"]]
+        done = min(add_up(minor["have"], "done"), minor["total"])
+        now = min(add_up(minor["have"], "progress"), minor["total"] - done)
+        parts["minor"] = {"done": done, "progress": now, "left": minor["total"] - done - now, "total": minor["total"]}
+        # A course that counts for both is only added once.
+        on_top = {"done": add_up(outside, "done"), "progress": add_up(outside, "progress"), "left": minor["extra_credits"]}
+        parts["on_top"] = {**on_top, "total": sum(on_top.values())}
+        parts["total"] = {key: major[key] + parts["on_top"][key] for key in major}
+    for part in parts.values():
+        if part:
+            whole = part["total"] or 1
+            part["percent"], part["soon"] = round(100 * part["done"] / whole), round(100 * (part["done"] + part["progress"]) / whole)
+    return parts
+
+
 def passing_percent(state, with_current=True):
     """The percentage completed, usually counting the courses the student is in now."""
-    categories = make_categories(state["evaluation"], find_plan(state["evaluation"]))
-    e = with_added_courses(state["evaluation"], categories, state["options"]["added"])
-    return round(100 * (e["done"] + (e["progress"] if with_current else 0)) / e["total"])
+    return count_progress(state)["total"]["soon" if with_current else "percent"]
 
 
 def apply_change(state, options, form):
@@ -238,15 +303,30 @@ def apply_change(state, options, form):
             return str(error)
         options["sheet"] = {"total": len(courses), "courses": useful_courses(
             items_left(categories), taken_codes(categories), options["university"], courses)}
+    elif action == "failed":
+        code = form.get("code", "")
+        if fail_course(state["evaluation"], code):
+            flash(f"{code} is back in your study plan, so you can retake it.")
+        else:
+            return "Choose one of your current courses."
+    elif action == "unfailed":
+        unfail_course(state["evaluation"], form.get("code", ""))
     elif action == "no_sheet":
         options["sheet"] = {}
     elif action == "credits":
         most = most_allowed(state["evaluation"]["graduate"])
-        options["max_credits"] = min(max(form.get("max_credits", type=int) or 0, 0), most)
-        options["summer_credits"] = min(max(form.get("summer_credits", type=int) or 0, 0), SUMMER_LIMIT)
+        wanted, summer = form.get("max_credits", type=int) or 0, form.get("summer_credits", type=int) or 0
+        options["max_credits"] = min(max(wanted, 6), most) if wanted > 0 else 0
+        options["summer_credits"] = min(max(summer, 3), SUMMER_LIMIT) if summer > 0 else 0
         options["fill"] = bool(form.get("fill"))
     elif action == "minor":
-        options["minor"] = options["compare"] = form.get("minor", "")[:60]
+        name, old = form.get("minor", ""), options["minor"]
+        if name and name not in {m["name"] for m in minor_choices(state["evaluation"])}:
+            return "You can't minor in your own major." if name in {m["name"] for m in MINORS} else "Choose a minor from the list."
+        options["minor"], options["compare"] = name, ""
+        if name != old:
+            flash(f"Switched your minor from {old} to {name} in this plan." if name and old else
+                  f"Added a minor in {name} to this plan." if name else f"Took the minor in {old} out of this plan.")
     elif action == "compare":
         options["compare"] = form.get("minor", "")[:60]
     elif action == "skip":
@@ -278,9 +358,12 @@ def apply_change(state, options, form):
         if len(options["added"]) >= 40:
             return "You've added the most courses GradPath can hold. Remove one first."
         replaces = form.get("for", "auto")
+        required = next((i for i in items if code in i["codes"]), None)
+        if required:  # a course the degree names always counts as itself
+            replaces, credits = required["id"], required["credits"]
         if replaces == "auto":
             replaces = named["id"] if named else match_item(code, items, covered)
-            if not replaces:
+            if not replaces and code not in minor_codes(state):
                 return (f"We couldn't tell what {code} counts as. Choose it under Counts as, then press Add course. "
                         "If your plan doesn't need it, choose Extra.")
         elif replaces not in {i["id"] for i in items}:
@@ -290,7 +373,7 @@ def apply_change(state, options, form):
         options["added"].append({"id": secrets.token_hex(4), "code": code, "title": form.get("title", "").strip()[:80],
                                  "credits": credits, "term": term, "kind": "waitlist", "for": replaces,
                                  "confirmed": kind in ("in", "done"), "done": kind == "done"})
-        if not replaces:
+        if not replaces and code not in minor_codes(state):
             flash(EXTRA.format(code))
     elif action == "count_as":
         replaces = form.get("for", "")
@@ -299,7 +382,7 @@ def apply_change(state, options, form):
         if any(a["for"] == replaces and not a.get("rejected") for a in options["added"]):
             return "Another course you added already covers that requirement."
         for added in options["added"]:
-            if added["id"] == form.get("id"):
+            if added["id"] == form.get("id") and not added["for"]:
                 added["for"] = replaces
     elif action in ("confirm", "unconfirm", "reject", "remove", "passed"):
         if action == "remove":
@@ -308,10 +391,16 @@ def apply_change(state, options, form):
             if added["id"] == form.get("id"):
                 was_done = added.get("done")
                 added["done"], added["rejected"] = action == "passed", action == "reject"
-                added["confirmed"] = action in ("confirm", "passed") or bool(was_done)  # Undo goes back one step
-                if action == "confirm" and not added["for"]:
+                added["confirmed"] = action in ("confirm", "passed") or (action == "unconfirm" and bool(was_done))  # Undo goes back one step
+                if action == "confirm" and not added["for"] and added["code"] not in minor_codes(state):
                     flash(EXTRA.format(added["code"]))
     return ""
+
+
+def minor_codes(state):
+    """Every course that can count for the minor in the student's plan."""
+    name = state["options"].get("minor")
+    return {c for m in minor_choices(state["evaluation"]) if m["name"] == name for g in m["groups"] for c in g["courses"]}
 
 
 def find_matches(categories, options):
@@ -362,7 +451,7 @@ def skip_course(state, categories, options, form):
         return ""
     text = {"offered": "not offered that semester", "other": "your choice"}.get(reason)
     if reason == "conflict":
-        items, _ = add_minor(categories, options["minor"], options["added"])
+        items, _ = add_minor(categories, options["minor"], options["added"], minor_choices(state["evaluation"]))
         labels = {i["id"]: i["label"] for i in items}
         rival = form.get("with", "")[:120]
         if not rival or rival == course:
