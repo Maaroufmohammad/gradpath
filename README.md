@@ -36,6 +36,7 @@ Then open http://127.0.0.1:5000
 | `planner.py` | Finds LAU's suggested plan and groups requirements into categories |
 | `schedule.py` | Places the courses into semesters, using the student's choices |
 | `minors.py`, `minors.json` | Works out what each minor would add |
+| `not_taught.json` | Courses LAU isn't teaching this year, and minors that can't be planned yet |
 | `abroad.py`, `abroad.json` | Partner universities and courses LAU accepted from them before |
 | `mail.py` | Sends password reset links |
 | `sheet.py` | Reads a host university's Excel list of courses |
@@ -63,7 +64,7 @@ Never commit a real report or the `data/` folder. `.gitignore` blocks both.
 ## Not done yet
 
 - Checking that an email address is real when someone signs up
-- LAU's suggested order for more majors, and the rest of LAU's minors
+- LAU's suggested order for more majors, and the last few of LAU's minors
 
 ## Put it online
 

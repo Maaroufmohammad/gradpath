@@ -10,7 +10,7 @@ import mail
 from abroad import ACCEPTED, UNIVERSITIES, find_university, suggest, useful_courses
 from accounts import AccountError
 from evaluation import NotAnEvaluation, read_evaluation
-from minors import add_minor, compare_minors, side_by_side
+from minors import NOT_TAUGHT, add_minor, compare_minors, side_by_side
 from planner import curriculum, find_plan, make_categories, when_text
 from schedule import (DEFAULTS, MOST_CREDITS, clean_code, current_term, first_term, items_left, make_semesters, match_item,
                       pace, regular_semesters, term_key, upcoming_terms,
@@ -131,7 +131,7 @@ def show_plan(state, error="", page=""):
         "result.html", e=e, o=options, plan=plan, categories=make_categories(e, plan), limit=limit, curriculum=curriculum(e["start"]),
         semesters=semesters, minor=minor, faster=faster, too_soon=too_soon, now=now, error=error, page=page,
         minors=[] if e["graduate"] else compare_minors(categories, e["program"], limit, choices),
-        terms=upcoming_terms(categories), left_items=left_items,
+        terms=upcoming_terms(categories), left_items=left_items, not_ready=NOT_TAUGHT["minors"],
         comparison=side_by_side(categories, options["compare"], limit, choices) if options["compare"] else None,
         universities=UNIVERSITIES, known_university=options["university"] in ACCEPTED,
         matches=find_matches(categories, options),

@@ -91,6 +91,334 @@
   ]
  },
  {
+  "name": "Actuarial Science",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-actuarial-studies.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 12,
+    "courses": {
+     "MTH201": {
+      "title": "Calculus III",
+      "credits": 3
+     },
+     "MTH305": {
+      "title": "Probability and Statistics",
+      "credits": 3
+     },
+     "ECO201": {
+      "title": "Microeconomics",
+      "credits": 3
+     },
+     "ECO202": {
+      "title": "Macroeconomics",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "MTH402": {
+      "title": "Theory of Interest",
+      "credits": 3
+     },
+     "FIN301": {
+      "title": "Managerial Finance",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "MTH407": {
+      "title": "Actuarial Mathematics",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Advertising and Public Relations",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-advertising-public-relations.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {
+     "COM213": {
+      "title": "Public Relations",
+      "credits": 3
+     },
+     "COM226": {
+      "title": "Principles of Advertising",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "COM305": {
+      "title": "Crisis Communication and Conflict Management",
+      "credits": 3
+     },
+     "COM350": {
+      "title": "Media Entrepreneurship and Information Architecture",
+      "credits": 3
+     },
+     "COM356": {
+      "title": "Media Relations",
+      "credits": 3
+     },
+     "JSC222": {
+      "title": "Digital Media Design",
+      "credits": 3
+     },
+     "JSC224": {
+      "title": "Social Media",
+      "credits": 3
+     },
+     "JSC312": {
+      "title": "Media and Society",
+      "credits": 3
+     },
+     "JSC480": {
+      "title": "Global Media Literacy",
+      "credits": 3
+     },
+     "JSC481": {
+      "title": "Global Change, Cooperation and News",
+      "credits": 3
+     },
+     "MKT201": {
+      "title": "Introduction to Marketing",
+      "credits": 3
+     },
+     "COM430": {
+      "title": "Writing for Advertising and PR",
+      "credits": 3
+     },
+     "TVF222": {
+      "title": "Introduction to Audio Visual Media",
+      "credits": 3
+     },
+     "MKT302": {
+      "title": "Integrated Marketing Communication",
+      "credits": 3
+     },
+     "MKT304": {
+      "title": "Consumer Behavior",
+      "credits": 3
+     },
+     "MKT312": {
+      "title": "Digital Marketing",
+      "credits": 3
+     },
+     "GRDE313": {
+      "title": "Advertising Design",
+      "credits": 3
+     },
+     "COM357": {
+      "title": "Events Planning",
+      "credits": 3
+     },
+     "COM431": {
+      "title": "Strategic Communication",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Applied Artificial Intelligence and Data Science",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-in-applied-artificial-intelligence-and-data-science.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 3,
+    "courses": {
+     "DSC201": {
+      "title": "Python for AI and Data Science",
+      "credits": 3
+     },
+     "CSC243": {
+      "title": "Introduction to Object-Oriented Programming",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 6,
+    "courses": {
+     "DSC210": {
+      "title": "Statistics for Data Science",
+      "credits": 2
+     },
+     "AAI211": {
+      "title": "AI Ethics and Responsible Data Use",
+      "credits": 1
+     },
+     "DSC463": {
+      "title": "Data Science",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {},
+    "open": true
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Arabic Language and Literature",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-arabic-language-literature.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 3,
+    "courses": {
+     "ARA303": {
+      "title": "Arabic Grammar and Syntax",
+      "credits": 3
+     },
+     "ARA305": {
+      "title": "Arabic Philology and Lexicography",
+      "credits": 3
+     },
+     "ARA304": {
+      "title": "Arabic Linguistics",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "ARA323": {
+      "title": "Abbasid Poetry",
+      "credits": 3
+     },
+     "ARA324": {
+      "title": "Andalusian Literature",
+      "credits": 3
+     },
+     "ARA325": {
+      "title": "Classical Prose",
+      "credits": 3
+     },
+     "ARA320": {
+      "title": "Pre-Islamic and Umayyad Poetry",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "ARA341": {
+      "title": "Modern Arabic Novel and Short Story",
+      "credits": 3
+     },
+     "ARA342": {
+      "title": "Arabic Drama",
+      "credits": 3
+     },
+     "ARA343": {
+      "title": "Modern Arabic Poetry",
+      "credits": 3
+     },
+     "ARA344": {
+      "title": "Trends in Modern Literature",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "ARA313": {
+      "title": "Creative Writing",
+      "credits": 3
+     },
+     "ARA303": {
+      "title": "Arabic Grammar and Syntax",
+      "credits": 3
+     },
+     "ARA305": {
+      "title": "Arabic Philology and Lexicography",
+      "credits": 3
+     },
+     "ARA323": {
+      "title": "Abbasid Poetry",
+      "credits": 3
+     },
+     "ARA324": {
+      "title": "Andalusian Literature",
+      "credits": 3
+     },
+     "ARA325": {
+      "title": "Classical Prose",
+      "credits": 3
+     },
+     "ARA341": {
+      "title": "Modern Arabic Novel and Short Story",
+      "credits": 3
+     },
+     "ARA342": {
+      "title": "Arabic Drama",
+      "credits": 3
+     },
+     "ARA343": {
+      "title": "Modern Arabic Poetry",
+      "credits": 3
+     },
+     "ARA344": {
+      "title": "Trends in Modern Literature",
+      "credits": 3
+     },
+     "ARA304": {
+      "title": "Arabic Linguistics",
+      "credits": 3
+     },
+     "ARA310": {
+      "title": "Classical Arabic Rhetoric and Literary Criticism",
+      "credits": 3
+     },
+     "ARA312": {
+      "title": "Contemporary Literary Theory and Criticism",
+      "credits": 3
+     },
+     "ARA320": {
+      "title": "Pre-Islamic and Umayyad Poetry",
+      "credits": 3
+     },
+     "ARA327": {
+      "title": "Sufi Literature",
+      "credits": 3
+     },
+     "ARA328": {
+      "title": "Arabic Folk Literature",
+      "credits": 3
+     },
+     "ARA330": {
+      "title": "Lebanese Literary Heritage",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
   "name": "Artificial Intelligence",
   "source": "https://catalog.lau.edu.lb/2026-2027/schools/soe/",
   "total": 18,
@@ -233,6 +561,141 @@
   "exclusive": []
  },
  {
+  "name": "Biotechnology",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-in-biotechnology.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 9,
+    "courses": {
+     "BIO321": {
+      "title": "Genetics",
+      "credits": 3
+     },
+     "BIO410": {
+      "title": "Biotechnology",
+      "credits": 3
+     },
+     "BIO411": {
+      "title": "Regulatory Affairs and Biosafety for Biotechnology",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "BIO436": {
+      "title": "Applied Bioinformatics and AI in the Life Sciences",
+      "credits": 3
+     },
+     "BIF436": {
+      "title": "Applied Bioinformatics and AI in the Life Sciences",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 6,
+    "courses": {
+     "BIF244": {
+      "title": "Introduction to Script Programming",
+      "credits": 3
+     },
+     "BIF455": {
+      "title": "Computational Drug Design",
+      "credits": 3
+     },
+     "BIO435": {
+      "title": "Functional Genomics",
+      "credits": 3
+     },
+     "BIF435": {
+      "title": "Structural Bioinformatics",
+      "credits": 3
+     },
+     "BIF513": {
+      "title": "Computational Biology",
+      "credits": 3
+     },
+     "BIO323": {
+      "title": "Synthetic Biology and Genome Engineering",
+      "credits": 3
+     },
+     "CHM350": {
+      "title": "Drug Discovery and Medicinal Chemistry I",
+      "credits": 3
+     },
+     "CHM450": {
+      "title": "Drug Discovery and Medicinal Chemistry II",
+      "credits": 3
+     },
+     "CHM352": {
+      "title": "Method Validation and Quality Assurance",
+      "credits": 3
+     },
+     "CHM451": {
+      "title": "Chemical Pharmacology",
+      "credits": 3
+     },
+     "CHE502": {
+      "title": "Bioprocess Engineering",
+      "credits": 3
+     },
+     "BIO346": {
+      "title": "Cell and Gene Therapy, mRNA Technology",
+      "credits": 3
+     },
+     "BUS213": {
+      "title": "Business Law and Ethics",
+      "credits": 3
+     },
+     "MGT411": {
+      "title": "Innovation and Entrepreneurship",
+      "credits": 3
+     },
+     "LAS302": {
+      "title": "Inquiry for Innovation",
+      "credits": 3
+     },
+     "LAS204M": {
+      "title": "Ethics in Biomedical Research and Practice",
+      "credits": 3
+     },
+     "FEM311": {
+      "title": "Small Business Startup Laboratory",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": [
+   [
+    "BIF244",
+    "BIF455",
+    "BIO435",
+    "BIF435",
+    "BIF513",
+    "BIO323"
+   ],
+   [
+    "CHM350",
+    "CHM450",
+    "CHM352",
+    "CHM451",
+    "CHE502",
+    "BIO346"
+   ],
+   [
+    "BUS213",
+    "MGT411",
+    "LAS302",
+    "LAS204M",
+    "FEM311"
+   ]
+  ]
+ },
+ {
   "name": "Business",
   "source": "https://sb.lau.edu.lb/academics/programs/minor-in-business.php",
   "total": 18,
@@ -308,6 +771,120 @@
   "exclusive": []
  },
  {
+  "name": "Chemistry",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-chemistry.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 3,
+    "courses": {
+     "CHM201": {
+      "title": "Chemical Principles",
+      "credits": 3
+     },
+     "CHM205": {
+      "title": "Fundamentals of Chemistry",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 15,
+    "courses": {
+     "CHM203": {
+      "title": "Qualitative Analysis",
+      "credits": 1
+     },
+     "CHM204": {
+      "title": "Quantitative Analysis",
+      "credits": 2
+     },
+     "CHM311": {
+      "title": "Organic Chemistry I",
+      "credits": 3
+     },
+     "CHM312": {
+      "title": "Organic Chemistry II",
+      "credits": 3
+     },
+     "CHM313": {
+      "title": "Organic Chemistry I Lab",
+      "credits": 1
+     },
+     "CHM314": {
+      "title": "Organic Chemistry II Lab",
+      "credits": 1
+     },
+     "CHM301": {
+      "title": "Analytical Chemistry",
+      "credits": 3
+     },
+     "CHM302": {
+      "title": "Instrumental Analysis",
+      "credits": 3
+     },
+     "CHM330": {
+      "title": "Physical Chemistry I",
+      "credits": 3
+     },
+     "CHM332": {
+      "title": "Physical Chemistry II",
+      "credits": 3
+     },
+     "CHM334": {
+      "title": "Physical Chemistry Lab",
+      "credits": 1
+     },
+     "CHM340": {
+      "title": "Environmental Chemistry",
+      "credits": 3
+     },
+     "CHM402": {
+      "title": "Chemistry of Materials",
+      "credits": 3
+     },
+     "CHM403": {
+      "title": "Polymer Science",
+      "credits": 3
+     },
+     "CHM404": {
+      "title": "Forensic Chemistry",
+      "credits": 3
+     },
+     "CHM406": {
+      "title": "Forensic Chemistry Lab",
+      "credits": 2
+     },
+     "CHM412": {
+      "title": "Synthesis and Identification of Organic Compounds",
+      "credits": 2
+     },
+     "CHM421": {
+      "title": "Inorganic Chemistry I",
+      "credits": 3
+     },
+     "CHM422": {
+      "title": "Inorganic Chemistry II",
+      "credits": 3
+     },
+     "CHM423": {
+      "title": "Synthesis and Identification of Inorganic Compounds",
+      "credits": 2
+     },
+     "CHM424": {
+      "title": "Synthesis and Identification of Nanomaterials",
+      "credits": 2
+     },
+     "CHM425": {
+      "title": "Computational Chemistry",
+      "credits": 2
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
   "name": "Computer Science",
   "source": "https://soas.lau.edu.lb/academics/programs/minor-computer-science.php",
   "total": 18,
@@ -354,6 +931,224 @@
      },
      "CSC490": {
       "title": "Software Engineering",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Conflict Analysis and Resolution",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-conflict-analysis-resolution.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 3,
+    "courses": {
+     "POL252": {
+      "title": "Fundamentals of Conflict Resolution",
+      "credits": 3
+     },
+     "CAR201": {
+      "title": "Fundamentals of Conflict Resolution",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "PJE201": {
+      "title": "Cross-cultural Communication and Conflict",
+      "credits": 3
+     },
+     "CAR202": {
+      "title": "Cross-cultural Communication and Conflict",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "POL231": {
+      "title": "Introduction to Human Rights",
+      "credits": 3
+     },
+     "SOC203": {
+      "title": "Citizenship and Leadership",
+      "credits": 3
+     },
+     "SOC488E": {
+      "title": "Gender Equality in the Workplace",
+      "credits": 3
+     },
+     "POL437O": {
+      "title": "Gender Equality in Negotiation, Mediation and Conflict Resolution",
+      "credits": 3
+     },
+     "PSY204": {
+      "title": "Social Psychology",
+      "credits": 3
+     },
+     "POL332": {
+      "title": "Public International Law",
+      "credits": 3
+     },
+     "REL318": {
+      "title": "Religious Thought and Conflict Resolution",
+      "credits": 3
+     },
+     "CAR204": {
+      "title": "Social Psychology",
+      "credits": 3
+     },
+     "CAR231": {
+      "title": "Introduction to Human Rights",
+      "credits": 3
+     },
+     "SWO203": {
+      "title": "Citizenship and Leadership",
+      "credits": 3
+     },
+     "CAR318": {
+      "title": "Religious Thought and Conflict Resolution",
+      "credits": 3
+     },
+     "POL213": {
+      "title": "Mediation Skills",
+      "credits": 3
+     },
+     "POL241": {
+      "title": "Model UN: Diplomatic Skills and Simulation",
+      "credits": 3
+     },
+     "POL315": {
+      "title": "Community Conflict and Conflict Resolution",
+      "credits": 3
+     },
+     "POL316": {
+      "title": "Introduction to International Conflict and Conflict Resolution",
+      "credits": 3
+     },
+     "POL317": {
+      "title": "Conflict Resolution Tools for the Business World",
+      "credits": 3
+     },
+     "POL334": {
+      "title": "Negotiation and Bargaining",
+      "credits": 3
+     },
+     "POL325": {
+      "title": "Diplomacy and Consular Services",
+      "credits": 3
+     },
+     "SOC311": {
+      "title": "Social Problems",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": [
+   [
+    "PSY204",
+    "CAR204"
+   ],
+   [
+    "POL231",
+    "CAR231"
+   ],
+   [
+    "SOC203",
+    "SWO203"
+   ],
+   [
+    "REL318",
+    "CAR318"
+   ]
+  ]
+ },
+ {
+  "name": "Creative and Journalistic Writing",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-creative-journalistic-writing.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {
+     "JSC220": {
+      "title": "News Writing and Reporting",
+      "credits": 3
+     },
+     "ENG366": {
+      "title": "Creative Writing",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "JSC226": {
+      "title": "Multimedia Journalism Basics",
+      "credits": 3
+     },
+     "JSC228": {
+      "title": "Arabic News Writing and Reporting",
+      "credits": 3
+     },
+     "JSC236": {
+      "title": "Advanced News Writing and Reporting",
+      "credits": 3
+     },
+     "ENG301": {
+      "title": "Food and Travel Writing",
+      "credits": 3
+     },
+     "ENG331": {
+      "title": "Poetry Writing",
+      "credits": 3
+     },
+     "ENG332": {
+      "title": "Life Writing",
+      "credits": 3
+     },
+     "ENG333": {
+      "title": "Fiction Writing",
+      "credits": 3
+     },
+     "ENG334": {
+      "title": "Illness Writing",
+      "credits": 3
+     },
+     "ENG335": {
+      "title": "Playwriting",
+      "credits": 3
+     },
+     "JSC328": {
+      "title": "Advanced Arabic News Writing and Reporting",
+      "credits": 3
+     },
+     "JSC432": {
+      "title": "Multimedia Feature",
+      "credits": 3
+     },
+     "JSC431": {
+      "title": "Investigative Journalism",
+      "credits": 3
+     },
+     "TVF316": {
+      "title": "Script Writing",
+      "credits": 3
+     },
+     "COM430": {
+      "title": "Writing for Advertising and PR",
+      "credits": 3
+     },
+     "PFA322": {
+      "title": "Dance History and Criticism",
       "credits": 3
      }
     }
@@ -630,6 +1425,255 @@
   "exclusive": []
  },
  {
+  "name": "Education",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-education.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 3,
+    "courses": {
+     "EDU201": {
+      "title": "Fundamentals of Education",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 15,
+    "courses": {
+     "EDU203": {
+      "title": "Reading across the Curriculum",
+      "credits": 3
+     },
+     "EDU204": {
+      "title": "Educational Psychology",
+      "credits": 3
+     },
+     "EDU208": {
+      "title": "Teaching Diverse Learners",
+      "credits": 3
+     },
+     "EDU209": {
+      "title": "English for Elementary Teachers",
+      "credits": 3
+     },
+     "EDU211": {
+      "title": "Math for Elementary Teachers",
+      "credits": 3
+     },
+     "EDU308": {
+      "title": "Multilingualism in the Classroom",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "English",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-english.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {
+     "ENG213": {
+      "title": "Introduction to Language",
+      "credits": 3
+     },
+     "ENG216": {
+      "title": "Introduction to Literature",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 3,
+    "courses": {
+     "ENG301": {
+      "title": "Food and Travel Writing",
+      "credits": 3
+     },
+     "ENG331": {
+      "title": "Poetry Writing",
+      "credits": 3
+     },
+     "ENG332": {
+      "title": "Life Writing",
+      "credits": 3
+     },
+     "ENG333": {
+      "title": "Fiction Writing",
+      "credits": 3
+     },
+     "ENG334": {
+      "title": "Illness Writing",
+      "credits": 3
+     },
+     "ENG335": {
+      "title": "Playwriting",
+      "credits": 3
+     },
+     "ENG489": {
+      "title": "Topics in Creative Writing",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "ENG211": {
+      "title": "Literature I",
+      "credits": 3
+     },
+     "ENG212": {
+      "title": "Literature II",
+      "credits": 3
+     },
+     "ENG281": {
+      "title": "Language and Change",
+      "credits": 3
+     },
+     "ENG282": {
+      "title": "Language and the Media",
+      "credits": 3
+     },
+     "ENG283": {
+      "title": "Language and Gender",
+      "credits": 3
+     },
+     "ENG308": {
+      "title": "Semantics and Pragmatics",
+      "credits": 3
+     },
+     "ENG303": {
+      "title": "Literary Linguistics",
+      "credits": 3
+     },
+     "ENG380": {
+      "title": "Language and the Law",
+      "credits": 3
+     },
+     "ENG480": {
+      "title": "Discourse and Power",
+      "credits": 3
+     },
+     "ENG488": {
+      "title": "Topics in English Language",
+      "credits": 3
+     },
+     "ENG323": {
+      "title": "Renaissance Drama",
+      "credits": 3
+     },
+     "ENG326": {
+      "title": "Restoration and Neoclassical Literature",
+      "credits": 3
+     },
+     "ENG336": {
+      "title": "Romantic and Victorian Poetry",
+      "credits": 3
+     },
+     "ENG342": {
+      "title": "Modernism and Beyond",
+      "credits": 3
+     },
+     "ENG345": {
+      "title": "Twentieth-century British Novel",
+      "credits": 3
+     },
+     "ENG346": {
+      "title": "Contemporary Culture",
+      "credits": 3
+     },
+     "ENG348": {
+      "title": "Post-colonial Anglophone Literature",
+      "credits": 3
+     },
+     "ENG351": {
+      "title": "Early American Literature",
+      "credits": 3
+     },
+     "ENG352": {
+      "title": "Twentieth-Century American Novel",
+      "credits": 3
+     },
+     "ENG354": {
+      "title": "Theories of Literature and Culture",
+      "credits": 3
+     },
+     "ENG372": {
+      "title": "Comparative and World Literature",
+      "credits": 3
+     },
+     "ENG376": {
+      "title": "Gender in Literature",
+      "credits": 3
+     },
+     "ENG479": {
+      "title": "Topics in Literature and Culture",
+      "credits": 3
+     },
+     "ENG487": {
+      "title": "Topics in Drama and Theatre",
+      "credits": 3
+     },
+     "ENG301": {
+      "title": "Food and Travel Writing",
+      "credits": 3
+     },
+     "ENG331": {
+      "title": "Poetry Writing",
+      "credits": 3
+     },
+     "ENG332": {
+      "title": "Life Writing",
+      "credits": 3
+     },
+     "ENG333": {
+      "title": "Fiction Writing",
+      "credits": 3
+     },
+     "ENG334": {
+      "title": "Illness Writing",
+      "credits": 3
+     },
+     "ENG335": {
+      "title": "Playwriting",
+      "credits": 3
+     },
+     "ENG489": {
+      "title": "Topics in Creative Writing",
+      "credits": 3
+     },
+     "ENG324": {
+      "title": "Medieval Literature",
+      "credits": 3
+     },
+     "ENG325": {
+      "title": "Renaissance Poetry",
+      "credits": 3
+     },
+     "ENG328": {
+      "title": "Early Novel",
+      "credits": 3
+     },
+     "ENG339": {
+      "title": "Nineteenth-century British Novel",
+      "credits": 3
+     },
+     "ENG361": {
+      "title": "Adaptation",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
   "name": "Fashion Marketing",
   "source": "https://sb.lau.edu.lb/academics/programs/minors-for-aksob-students.php",
   "total": 18,
@@ -692,6 +1736,177 @@
      },
      "ART375": {
       "title": "Fashion Photography",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Gender Studies",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-gender-studies.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 9,
+    "courses": {
+     "SOC215": {
+      "title": "Introduction to Gender Studies",
+      "credits": 3
+     },
+     "WOS313": {
+      "title": "Women in the Arab World: Sociological Perspectives",
+      "credits": 3
+     },
+     "WOS311": {
+      "title": "Issues and Debates in Feminist Theory",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "POL201": {
+      "title": "Introduction to Political Science",
+      "credits": 3
+     },
+     "POL231": {
+      "title": "Introduction to Human Rights",
+      "credits": 3
+     },
+     "POL252": {
+      "title": "Fundamentals of Conflict Resolution",
+      "credits": 3
+     },
+     "SOC321": {
+      "title": "Sociology of the Arab World",
+      "credits": 3
+     },
+     "PJE201": {
+      "title": "Cross-Cultural Communication and Conflict",
+      "credits": 3
+     },
+     "SWO201": {
+      "title": "Introduction to Social Work and Social Welfare",
+      "credits": 3
+     },
+     "SWO210": {
+      "title": "Introduction to Community Development",
+      "credits": 3
+     },
+     "ENG283": {
+      "title": "Language and Gender",
+      "credits": 3
+     },
+     "ENG376": {
+      "title": "Gender in Literature",
+      "credits": 3
+     },
+     "JSC224": {
+      "title": "Social Media",
+      "credits": 3
+     },
+     "COM312": {
+      "title": "Communication and Gender",
+      "credits": 3
+     },
+     "POL357": {
+      "title": "Globalization and Political Change",
+      "credits": 3
+     },
+     "SWO311": {
+      "title": "Social Problems, Stratification and Marginalization",
+      "credits": 3
+     },
+     "SWO313": {
+      "title": "Family and Child Welfare",
+      "credits": 3
+     },
+     "SWO411": {
+      "title": "Sustainable Community Development",
+      "credits": 3
+     },
+     "WOS312": {
+      "title": "Women and Economic Power",
+      "credits": 3
+     },
+     "WOS412": {
+      "title": "Representations of Women in the Arts and the Media",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "History",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-history.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 18,
+    "courses": {
+     "HST231": {
+      "title": "History of Lebanon: Imarah to the 1975 War",
+      "credits": 3
+     },
+     "HST240": {
+      "title": "History of the Arab Peoples",
+      "credits": 3
+     },
+     "HST242": {
+      "title": "Europe and the Middle East",
+      "credits": 3
+     },
+     "HST244": {
+      "title": "History of the Arab-Israeli Conflict",
+      "credits": 3
+     },
+     "HST305": {
+      "title": "Contemporary Europe",
+      "credits": 3
+     },
+     "HST241": {
+      "title": "History of Islam in the Middle East",
+      "credits": 3
+     },
+     "HST243": {
+      "title": "Economic History of the Middle East",
+      "credits": 3
+     },
+     "HST340": {
+      "title": "Topics in the History of Ideas",
+      "credits": 3
+     },
+     "HST221": {
+      "title": "Ancient Greece and Rome",
+      "credits": 3
+     },
+     "HST304": {
+      "title": "Modern Europe",
+      "credits": 3
+     },
+     "HST330": {
+      "title": "History of Byzantium",
+      "credits": 3
+     },
+     "HST331": {
+      "title": "History of Russia",
+      "credits": 3
+     },
+     "HST332": {
+      "title": "History of China",
+      "credits": 3
+     },
+     "HST334": {
+      "title": "History of North America",
+      "credits": 3
+     },
+     "HST342": {
+      "title": "Topics in the History of Religion",
       "credits": 3
      }
     }
@@ -795,6 +2010,76 @@
   "exclusive": []
  },
  {
+  "name": "Legal Studies",
+  "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/minor-legal-studies.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {
+     "LEG201": {
+      "title": "Introduction to Legal Studies",
+      "credits": 3
+     },
+     "LEG202": {
+      "title": "Law and Society: World Legal Traditions",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "LEG203": {
+      "title": "Laws in the Middle East",
+      "credits": 3
+     },
+     "BUS213": {
+      "title": "Business Law and Ethics",
+      "credits": 3
+     },
+     "POL201": {
+      "title": "Introduction to Political Science",
+      "credits": 3
+     },
+     "POL231": {
+      "title": "Introduction to Human Rights",
+      "credits": 3
+     },
+     "POL222": {
+      "title": "Comparative Political Systems",
+      "credits": 3
+     },
+     "POL321": {
+      "title": "American Government and Politics",
+      "credits": 3
+     },
+     "POL331": {
+      "title": "International Organization",
+      "credits": 3
+     },
+     "POL332": {
+      "title": "Public International Law",
+      "credits": 3
+     },
+     "SOC488D": {
+      "title": "Fundamentals of Gender Discrimination",
+      "credits": 3
+     },
+     "SOC488E": {
+      "title": "Gender Equality in the Workplace",
+      "credits": 3
+     },
+     "POL334": {
+      "title": "Negotiation and Bargaining",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
   "name": "Mathematics",
   "source": "https://soas.lau.edu.lb/academics/programs/minor-mathematics.php",
   "total": 18,
@@ -878,6 +2163,349 @@
   "exclusive": []
  },
  {
+  "name": "Migration Studies",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-in-migration-studies.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {
+     "LAS207": {
+      "title": "Migration Studies",
+      "credits": 3
+     },
+     "SOC201": {
+      "title": "Introduction to Sociology",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "POL231": {
+      "title": "Introduction to Human Rights",
+      "credits": 3
+     },
+     "PJE201": {
+      "title": "Cross-Cultural Communication and Conflict",
+      "credits": 3
+     },
+     "SOC321": {
+      "title": "Sociology of the Arab World",
+      "credits": 3
+     },
+     "WOS313": {
+      "title": "Women in the Arab World",
+      "credits": 3
+     },
+     "POL331": {
+      "title": "International Organization",
+      "credits": 3
+     },
+     "POL332": {
+      "title": "Public International Law",
+      "credits": 3
+     },
+     "POL437R": {
+      "title": "International Politics of Migration",
+      "credits": 3
+     },
+     "POL335": {
+      "title": "Politics of Multiculturalism",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Multimedia Journalism",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-multimedia-journalism.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {
+     "JSC220": {
+      "title": "News Writing and Reporting",
+      "credits": 3
+     },
+     "JSC226": {
+      "title": "Multimedia Journalism Basics",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "JSC222": {
+      "title": "Digital Media Design",
+      "credits": 3
+     },
+     "JSC224": {
+      "title": "Social Media",
+      "credits": 3
+     },
+     "JSC228": {
+      "title": "Arabic News Writing and Reporting",
+      "credits": 3
+     },
+     "JSC232": {
+      "title": "Photojournalism",
+      "credits": 3
+     },
+     "JSC312": {
+      "title": "Media and Society",
+      "credits": 3
+     },
+     "JSC314": {
+      "title": "Data and Society",
+      "credits": 3
+     },
+     "JSC480": {
+      "title": "Global Media Literacy",
+      "credits": 3
+     },
+     "JSC481": {
+      "title": "Global Change, Cooperation and News",
+      "credits": 3
+     },
+     "JSC330": {
+      "title": "Arab and International Media",
+      "credits": 3
+     },
+     "JSC332": {
+      "title": "Broadcast Journalism",
+      "credits": 3
+     },
+     "JSC419": {
+      "title": "Media Law and Ethics",
+      "credits": 3
+     },
+     "JSC488": {
+      "title": "Topics in Media Studies",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Nutrition",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-nutrition.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 9,
+    "courses": {
+     "NUT201": {
+      "title": "Fundamentals of Human Nutrition",
+      "credits": 3
+     },
+     "NUT301": {
+      "title": "Community Nutrition",
+      "credits": 3
+     },
+     "NUT335": {
+      "title": "Food Service and Safety Management",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "BIO200": {
+      "title": "Basic Biology",
+      "credits": 3
+     },
+     "BIO201": {
+      "title": "General Biology I",
+      "credits": 4
+     },
+     "NUT356": {
+      "title": "Nutrition Status Assessment",
+      "credits": 2
+     },
+     "NUT445": {
+      "title": "Counseling and Communication Skills",
+      "credits": 2
+     },
+     "NUT346": {
+      "title": "Quantity Food Production",
+      "credits": 2
+     },
+     "BIO260": {
+      "title": "Human Anatomy and Physiology",
+      "credits": 3
+     },
+     "BIO343": {
+      "title": "Anatomy and Physiology",
+      "credits": 3
+     },
+     "PHA202": {
+      "title": "Medical Anatomy and Physiology",
+      "credits": 4
+     },
+     "BIO261": {
+      "title": "Human Anatomy and Physiology Lab",
+      "credits": 1
+     },
+     "BIO344": {
+      "title": "Anatomy and Physiology Lab",
+      "credits": 1
+     },
+     "NUT312": {
+      "title": "Food Chemistry",
+      "credits": 3
+     },
+     "NUT367": {
+      "title": "Food Processing",
+      "credits": 2
+     },
+     "BCH300": {
+      "title": "Essentials of Biochemistry",
+      "credits": 3
+     },
+     "BCH301": {
+      "title": "Introduction to Biochemistry",
+      "credits": 4
+     },
+     "PHA208": {
+      "title": "Medical Biochemistry",
+      "credits": 4
+     },
+     "NUT401": {
+      "title": "Advanced Human Nutrition",
+      "credits": 3
+     },
+     "NUT430": {
+      "title": "Nutrition in the Life Cycle",
+      "credits": 3
+     },
+     "PHA560": {
+      "title": "Clinical Nutrition and Diet Therapy",
+      "credits": 2
+     }
+    }
+   }
+  ],
+  "exclusive": [
+   [
+    "BIO200",
+    "BIO201"
+   ],
+   [
+    "BIO260",
+    "BIO343",
+    "PHA202"
+   ],
+   [
+    "BIO261",
+    "BIO344"
+   ],
+   [
+    "BCH300",
+    "BCH301",
+    "PHA208"
+   ]
+  ]
+ },
+ {
+  "name": "Performing Arts",
+  "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/minor-performing-arts.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {},
+    "open": true
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "PFA240": {
+      "title": "Fundamentals of Acting",
+      "credits": 3
+     },
+     "PFA249": {
+      "title": "Theatre in Lebanon and the Arab World",
+      "credits": 3
+     },
+     "PFA305": {
+      "title": "Performance Repertoire",
+      "credits": 3
+     },
+     "PFA314": {
+      "title": "World Music History",
+      "credits": 3
+     },
+     "PFA319": {
+      "title": "Directing for the Stage",
+      "credits": 3
+     },
+     "PFA343": {
+      "title": "Advanced Acting",
+      "credits": 3
+     },
+     "PFA217": {
+      "title": "Fundamentals of Music Technology",
+      "credits": 3
+     },
+     "PFA221": {
+      "title": "Theories of Body in Performance",
+      "credits": 3
+     },
+     "PFA223": {
+      "title": "Kinesiology",
+      "credits": 3
+     },
+     "PFA244": {
+      "title": "Fundamentals of Theatrical Design",
+      "credits": 3
+     },
+     "PFA257": {
+      "title": "Musical Theater",
+      "credits": 3
+     },
+     "PFA303": {
+      "title": "Stage Management",
+      "credits": 3
+     },
+     "PFA328": {
+      "title": "Music Theory and Practice",
+      "credits": 3
+     },
+     "PFA401": {
+      "title": "Dramatic Literature",
+      "credits": 3
+     },
+     "PFA418": {
+      "title": "Performing Arts Productions",
+      "credits": 3
+     },
+     "PFA421": {
+      "title": "Dance Composition",
+      "credits": 3
+     },
+     "PFA488": {
+      "title": "Topics in Performing Arts",
+      "credits": 3
+     },
+     "PFA301": {
+      "title": "Playwriting",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
   "name": "Photography",
   "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/minor-in-photography.php",
   "total": 18,
@@ -929,6 +2557,233 @@
      },
      "ART379": {
       "title": "Digital Imaging Technologies",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Physics",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-in-physics.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 18,
+    "courses": {
+     "PHY201": {
+      "title": "Electricity and Magnetism",
+      "credits": 3
+     },
+     "PHY201B": {
+      "title": "Electricity and Magnetism Lab",
+      "credits": 1
+     },
+     "PHY202": {
+      "title": "Classical Mechanics",
+      "credits": 3
+     },
+     "PHY203": {
+      "title": "Classical Mechanics Lab",
+      "credits": 1
+     },
+     "PHY321": {
+      "title": "Introduction to Modern Physics",
+      "credits": 3
+     },
+     "PHY322": {
+      "title": "Advanced Physics Lab II",
+      "credits": 1
+     },
+     "PHY323": {
+      "title": "Introduction to Astrophysics",
+      "credits": 3
+     },
+     "PHY304": {
+      "title": "Mathematical Methods for Physicists",
+      "credits": 3
+     },
+     "PHY309": {
+      "title": "Advanced Physics Lab I",
+      "credits": 1
+     },
+     "PHY326": {
+      "title": "Computational Physics",
+      "credits": 3
+     },
+     "PHY307": {
+      "title": "Thermodynamics",
+      "credits": 3
+     },
+     "PHY308": {
+      "title": "Quantum Mechanics",
+      "credits": 3
+     },
+     "PHY324": {
+      "title": "Nuclear Physics",
+      "credits": 3
+     },
+     "PHY325": {
+      "title": "Particle Physics",
+      "credits": 3
+     },
+     "PHY402": {
+      "title": "Solid State Physics",
+      "credits": 3
+     },
+     "PHY404": {
+      "title": "Fluid Mechanics",
+      "credits": 3
+     },
+     "PHY405": {
+      "title": "Statistical Mechanics",
+      "credits": 3
+     },
+     "PHY413": {
+      "title": "Optics and Waves",
+      "credits": 3
+     },
+     "PHY424": {
+      "title": "Introduction to Nanotechnology",
+      "credits": 3
+     },
+     "PHY480": {
+      "title": "Topics in Physics",
+      "credits": 3
+     },
+     "PHY450": {
+      "title": "Medical Imaging and Instrumentation",
+      "credits": 3
+     },
+     "PHY301": {
+      "title": "Classical Physics for Life Sciences",
+      "credits": 3
+     },
+     "PHY302": {
+      "title": "Classical Physics for Life Sciences Lab",
+      "credits": 1
+     },
+     "PHY305": {
+      "title": "Modern Physics for Life Sciences",
+      "credits": 3
+     },
+     "PHY306": {
+      "title": "Modern Physics for Life Sciences Lab",
+      "credits": 1
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Political Science/International Affairs",
+  "source": "https://catalog.lau.edu.lb/2026-2027/undergraduate/programs/minor-political-science-international-affairs.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {
+     "POL201": {
+      "title": "Introduction to Political Science",
+      "credits": 3
+     },
+     "POL242": {
+      "title": "Introduction to International Relations",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "POL252": {
+      "title": "Fundamentals of Conflict Resolution",
+      "credits": 3
+     },
+     "POL203": {
+      "title": "Government and Politics of Lebanon",
+      "credits": 3
+     },
+     "POL210": {
+      "title": "Introduction to Political Thought",
+      "credits": 3
+     },
+     "POL222": {
+      "title": "Comparative Political Systems",
+      "credits": 3
+     },
+     "POL321": {
+      "title": "American Government and Politics",
+      "credits": 3
+     },
+     "POL323": {
+      "title": "Middle East Governments and Politics",
+      "credits": 3
+     },
+     "POL324": {
+      "title": "Foreign Policy Analysis",
+      "credits": 3
+     },
+     "POL327": {
+      "title": "Fundamentals of Security Studies",
+      "credits": 3
+     },
+     "POL328": {
+      "title": "Fundamentals of Public Policy",
+      "credits": 3
+     },
+     "POL331": {
+      "title": "International Organization",
+      "credits": 3
+     },
+     "POL332": {
+      "title": "Public International Law",
+      "credits": 3
+     },
+     "POL336": {
+      "title": "Politics of the Global South",
+      "credits": 3
+     },
+     "POL357": {
+      "title": "Globalization and Political Change",
+      "credits": 3
+     },
+     "POL422": {
+      "title": "The Middle East in World Affairs",
+      "credits": 3
+     },
+     "POL434": {
+      "title": "Topics in Global Governance",
+      "credits": 3
+     },
+     "POL435": {
+      "title": "Topics in Comparative Politics",
+      "credits": 3
+     },
+     "POL436": {
+      "title": "Topics in Middle Eastern Studies",
+      "credits": 3
+     },
+     "POL325": {
+      "title": "Diplomatic and Consular Service",
+      "credits": 3
+     },
+     "POL326": {
+      "title": "Politics of the European Union",
+      "credits": 3
+     },
+     "POL334": {
+      "title": "Negotiation and Bargaining",
+      "credits": 3
+     },
+     "POL335": {
+      "title": "Politics of Multiculturalism",
+      "credits": 3
+     },
+     "POL346": {
+      "title": "International Political Economy",
       "credits": 3
      }
     }
@@ -1024,6 +2879,351 @@
      },
      "PSY234": {
       "title": "Development Across Life Span",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Religious Studies",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-religious-studies.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 9,
+    "courses": {
+     "REL312": {
+      "title": "Religious Literature",
+      "credits": 3
+     },
+     "REL318": {
+      "title": "Religious Thought and its Cultural Expressions",
+      "credits": 3
+     },
+     "REL411": {
+      "title": "Myth, Ritual and Faith",
+      "credits": 3
+     },
+     "REL412": {
+      "title": "Development of Religious Thought",
+      "credits": 3
+     },
+     "REL413": {
+      "title": "Representatives of Christian Thought",
+      "credits": 3
+     },
+     "REL414": {
+      "title": "Representatives of Islamic Thought",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "PHL311": {
+      "title": "Philosophy of Religion",
+      "credits": 3
+     },
+     "SOC304": {
+      "title": "Sociology of Religion",
+      "credits": 3
+     },
+     "REL312": {
+      "title": "Religious Literature",
+      "credits": 3
+     },
+     "REL318": {
+      "title": "Religious Thought and its Cultural Expressions",
+      "credits": 3
+     },
+     "REL411": {
+      "title": "Myth, Ritual and Faith",
+      "credits": 3
+     },
+     "REL412": {
+      "title": "Development of Religious Thought",
+      "credits": 3
+     },
+     "REL413": {
+      "title": "Representatives of Christian Thought",
+      "credits": 3
+     },
+     "REL414": {
+      "title": "Representatives of Islamic Thought",
+      "credits": 3
+     },
+     "ARA327": {
+      "title": "Sufi Literature",
+      "credits": 3
+     },
+     "HST241": {
+      "title": "History of Islam in the Middle East",
+      "credits": 3
+     },
+     "HST342": {
+      "title": "Topics in the History of Religion",
+      "credits": 3
+     },
+     "PHL202": {
+      "title": "Medieval Philosophy",
+      "credits": 3
+     },
+     "PHL327": {
+      "title": "Philosophy and Mythology",
+      "credits": 3
+     },
+     "PHL328": {
+      "title": "Arabic and Islamic Philosophy",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Sociology",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-sociology.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 9,
+    "courses": {
+     "SOC201": {
+      "title": "Introduction to Sociology",
+      "credits": 3
+     },
+     "SOC321": {
+      "title": "Sociology of the Arab World",
+      "credits": 3
+     },
+     "SOC401": {
+      "title": "Sociological Theories",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 9,
+    "courses": {
+     "SOC203": {
+      "title": "Citizenship, Leadership and Civic Engagement",
+      "credits": 3
+     },
+     "SOC215": {
+      "title": "Introduction to Gender Studies",
+      "credits": 3
+     },
+     "SOC313": {
+      "title": "Women in the Arab World",
+      "credits": 3
+     },
+     "SOC212": {
+      "title": "Media and Society",
+      "credits": 3
+     },
+     "SOC304": {
+      "title": "Sociology of Religion",
+      "credits": 3
+     },
+     "SOC204": {
+      "title": "Social Psychology",
+      "credits": 3
+     },
+     "SOC488": {
+      "title": "Topics in Sociology",
+      "credits": 3
+     },
+     "SWO203": {
+      "title": "Citizenship, Leadership and Civic Engagement",
+      "credits": 3
+     },
+     "WOS313": {
+      "title": "Women in the Arab World",
+      "credits": 3
+     },
+     "JSC312": {
+      "title": "Media and Society",
+      "credits": 3
+     },
+     "PSY204": {
+      "title": "Social Psychology",
+      "credits": 3
+     },
+     "POL210": {
+      "title": "Introduction to Political Thought",
+      "credits": 3
+     },
+     "POL222": {
+      "title": "Comparative Political Systems",
+      "credits": 3
+     },
+     "SOC335": {
+      "title": "Politics of Multiculturalism",
+      "credits": 3
+     },
+     "POL335": {
+      "title": "Politics of Multiculturalism",
+      "credits": 3
+     },
+     "SOC303": {
+      "title": "Urban Sociology",
+      "credits": 3
+     }
+    }
+   }
+  ],
+  "exclusive": [
+   [
+    "SOC203",
+    "SWO203"
+   ],
+   [
+    "SOC313",
+    "WOS313"
+   ],
+   [
+    "SOC212",
+    "JSC312"
+   ],
+   [
+    "SOC204",
+    "PSY204"
+   ],
+   [
+    "SOC335",
+    "POL335"
+   ]
+  ]
+ },
+ {
+  "name": "Television and Film",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-audiovisual-production.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {
+     "TVF222": {
+      "title": "Introduction to Audio Visual Media",
+      "credits": 3
+     },
+     "TVF235": {
+      "title": "TV Productions",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "TVF316": {
+      "title": "Storytelling",
+      "credits": 3
+     },
+     "TVF313": {
+      "title": "Directing Actors for Screen",
+      "credits": 3
+     },
+     "TVF314": {
+      "title": "Directing the Camera",
+      "credits": 3
+     },
+     "TVF421": {
+      "title": "Documentary Making",
+      "credits": 3
+     },
+     "TVF311A": {
+      "title": "Cinematography",
+      "credits": 2
+     },
+     "TVF311B": {
+      "title": "Lighting Workshop",
+      "credits": 1
+     },
+     "TVF312": {
+      "title": "Postproduction Software",
+      "credits": 1
+     },
+     "TVF317A": {
+      "title": "Creative Editing",
+      "credits": 2
+     },
+     "TVF317B": {
+      "title": "Post-Production Workshop",
+      "credits": 1
+     },
+     "TVF328A": {
+      "title": "Filmmaking",
+      "credits": 2
+     },
+     "TVF328B": {
+      "title": "Filmmaking Workshop",
+      "credits": 1
+     },
+     "TVF318A": {
+      "title": "Sound Design",
+      "credits": 2
+     },
+     "TVF318B": {
+      "title": "Sound Workshop",
+      "credits": 1
+     }
+    }
+   }
+  ],
+  "exclusive": []
+ },
+ {
+  "name": "Translation",
+  "source": "https://soas.lau.edu.lb/academics/programs/minor-in-translation.php",
+  "total": 18,
+  "groups": [
+   {
+    "credits": 6,
+    "courses": {
+     "TRA224": {
+      "title": "Translation of Journalistic Texts",
+      "credits": 3
+     },
+     "TRA312": {
+      "title": "Contrastive Linguistics",
+      "credits": 3
+     }
+    }
+   },
+   {
+    "credits": 12,
+    "courses": {
+     "TRA326": {
+      "title": "Translation of UN and International Conferences",
+      "credits": 3
+     },
+     "TRA328": {
+      "title": "Translation of Audiovisuals",
+      "credits": 3
+     },
+     "TRA330": {
+      "title": "Translation of Official and Legal Documents",
+      "credits": 3
+     },
+     "TRA332": {
+      "title": "Translation of Business and Economic Texts",
+      "credits": 3
+     },
+     "TRA350": {
+      "title": "Translation of Medical and Pharmaceutical Texts",
+      "credits": 3
+     },
+     "TRA334": {
+      "title": "Translation of Technical Texts",
+      "credits": 3
+     },
+     "TRA343": {
+      "title": "Translation and Artificial Intelligence",
       "credits": 3
      }
     }
