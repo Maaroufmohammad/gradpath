@@ -2,7 +2,7 @@ import io
 import os
 import secrets
 
-from flask import Flask, abort, g, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, g, redirect, render_template, request, session, url_for
 from itsdangerous import BadSignature, URLSafeSerializer, URLSafeTimedSerializer
 
 import accounts
@@ -12,8 +12,8 @@ from accounts import AccountError
 from evaluation import NotAnEvaluation, read_evaluation
 from minors import NOT_TAUGHT, add_minor, compare_minors, side_by_side
 from planner import curriculum, find_plan, make_categories, when_text
-from schedule import (DEFAULTS, MOST_CREDITS, clean_code, current_term, first_term, items_left, make_semesters, match_item,
-                      pace, regular_semesters, term_key, upcoming_terms,
+from schedule import (DEFAULTS, SUMMER_LIMIT, can_still_add, clean_code, credit_limit, current_term, first_term, full_options,
+                      items_left, make_semesters, match_item, most_allowed, regular_semesters, term_key, upcoming_terms,
                       taken_codes, with_added_courses)
 from sheet import BadSheet, read_courses
 
@@ -31,6 +31,8 @@ signer = URLSafeSerializer(app.config["SECRET_KEY"], salt="plan")
 reset_signer = URLSafeTimedSerializer(app.config["SECRET_KEY"], salt="reset")
 app.add_template_filter(when_text, "when")
 
+EXTRA = ("{} doesn't match anything left in your plan, so it's extra and your percentage stays the same. "
+         "If it does count, choose what it counts as next to the course.")
 ERRORS = {
     "transcript": "That's your transcript. GradPath needs your Degree Evaluation Report, because it also lists what's left.",
     "unknown": "We couldn't find an LAU Degree Evaluation Report in that file.",
@@ -103,24 +105,18 @@ def unpack(text):
 
 
 def show_plan(state, error="", page=""):
-    e, options = state["evaluation"], {**DEFAULTS, **state["options"]}
+    e, options = state["evaluation"], full_options(state["options"])
     plan = find_plan(e)
     categories = make_categories(e, plan)
-    limit, choices = pace(options, e["graduate"])
+    limit = credit_limit(options, e["graduate"])
     items, minor = add_minor(categories, options["minor"], options["added"])
-    semesters = make_semesters(categories, limit, choices, items)
+    semesters = make_semesters(categories, limit, options, items)
     now = current_term(categories)
     faster = []
-    for name, changes in (("Up to 16 credits, no summers", {"pace": "normal", "max_credits": 16, "summers": False}),
-                          ("Up to 18 credits, no summers", {"pace": "normal", "max_credits": 18, "summers": False}),
-                          ("Up to 18 credits, with summers", {"pace": "normal", "max_credits": 18, "summers": True}),
-                          ("Fast: 18 credits, summers, and free space now", {"pace": "fast"}),
-                          ("Maximum: 21 credits, summers, and free space now", {"pace": "max"})):
-        most, how = pace({**options, **changes}, e["graduate"])
-        found = make_semesters(categories, most, how, items)
-        faster.append({"name": name, "finish": found[-1]["term"] if found else ""})
-    if e["graduate"]:
-        faster = [{**faster[-1], "name": "As fast as possible"}]
+    for credits, summer, fill in ((9, 0, 0), (12, 9, 1)) if e["graduate"] else ((16, 0, 0), (18, 0, 0), (18, 9, 0), (18, 9, 1), (21, 9, 1)):
+        found = make_semesters(categories, credits, {**options, "summer_credits": summer, "fill": bool(fill)}, items)
+        faster.append({"finish": found[-1]["term"] if found else "", "name": f"Up to {credits} credits"
+                       + (f", {summer} in summer" if summer else ", no summers") + (f", and free space in {now}" if fill else "")})
     too_soon = bool(semesters and e["min_semesters"] and regular_semesters(
         first_term(categories), semesters[-1]["term"]) < int(e["min_semesters"]))
     terms = [s["term"] for s in semesters]
@@ -129,10 +125,10 @@ def show_plan(state, error="", page=""):
     e = with_added_courses(e, categories, options["added"])
     return render_template(
         "result.html", e=e, o=options, plan=plan, categories=make_categories(e, plan), limit=limit, curriculum=curriculum(e["start"]),
-        semesters=semesters, minor=minor, faster=faster, too_soon=too_soon, now=now, error=error, page=page,
-        minors=[] if e["graduate"] else compare_minors(categories, e["program"], limit, choices),
+        semesters=semesters, minor=minor, faster=faster, too_soon=too_soon, now=now, can_add=bool(now) and can_still_add(now), most=most_allowed(e["graduate"]), error=error, page=page,
+        minors=[] if e["graduate"] else compare_minors(categories, e["program"], limit, options),
         terms=upcoming_terms(categories), left_items=left_items, not_ready=NOT_TAUGHT["minors"],
-        comparison=side_by_side(categories, options["compare"], limit, choices) if options["compare"] else None,
+        comparison=side_by_side(categories, options["compare"], limit, options) if options["compare"] else None,
         universities=UNIVERSITIES, known_university=options["university"] in ACCEPTED,
         matches=find_matches(categories, options),
         labels={i["id"]: i["label"] for i in items},
@@ -182,13 +178,24 @@ def change_plan():
     state = read_state()
     if not state:
         return sorry("Upload your report again to continue.")
-    options = state["options"] = {**DEFAULTS, **state["options"]}
+    options = state["options"] = full_options(state["options"])
     page = request.form.get("page") if request.form.get("page") in ("study", "completed", "abroad") else "whatif"
+    before = passing_percent(state)
     error = apply_change(state, options, request.form)
+    after = passing_percent(state)
+    if not error and after != before:
+        flash(f"Updated. You'll be at {after}% once you pass the courses you're in. It was {before}%.")
     if g.user and not error:
         accounts.save_plan(g.user["id"], state)
         return redirect(url_for("my_plan", _anchor=page))
     return show_plan(state, error, page)
+
+
+def passing_percent(state):
+    """The percentage once the student passes every course they're in."""
+    categories = make_categories(state["evaluation"], find_plan(state["evaluation"]))
+    e = with_added_courses(state["evaluation"], categories, state["options"]["added"])
+    return round(100 * (e["done"] + e["progress"]) / e["total"])
 
 
 def apply_change(state, options, form):
@@ -196,9 +203,6 @@ def apply_change(state, options, form):
     categories = make_categories(state["evaluation"], find_plan(state["evaluation"]))
     terms, action = upcoming_terms(categories), form.get("action", "")
     if action == "settings":
-        if options["pace"] == "normal":
-            options["max_credits"] = min(max(form.get("max_credits", type=int) or 0, 0), MOST_CREDITS)
-            options["summers"] = bool(form.get("summers"))
         options["electives_term"] = form.get("electives_term") if form.get("electives_term") in terms else ""
     elif action == "abroad":
         options["abroad_term"] = form.get("abroad_term") if form.get("abroad_term") in terms else ""
@@ -230,8 +234,11 @@ def apply_change(state, options, form):
             items_left(categories), taken_codes(categories), options["university"], courses)}
     elif action == "no_sheet":
         options["sheet"] = {}
-    elif action == "pace":
-        options["pace"] = form.get("pace") if form.get("pace") in ("fast", "max") else "normal"
+    elif action == "credits":
+        most = most_allowed(state["evaluation"]["graduate"])
+        options["max_credits"] = min(max(form.get("max_credits", type=int) or 0, 0), most)
+        options["summer_credits"] = min(max(form.get("summer_credits", type=int) or 0, 0), SUMMER_LIMIT)
+        options["fill"] = bool(form.get("fill"))
     elif action == "minor":
         options["minor"] = options["compare"] = form.get("minor", "")[:60]
     elif action == "compare":
@@ -256,7 +263,7 @@ def apply_change(state, options, form):
         items = items_left(categories)
         replaces = form.get("for", "auto")
         if replaces == "auto":
-            replaces = match_item(code, items)
+            replaces = match_item(code, items, {a["for"] for a in options["added"] if not a.get("rejected")})
         elif replaces not in {i["id"] for i in items}:
             replaces = ""
         if replaces and any(a["for"] == replaces and not a.get("rejected") for a in options["added"]):
@@ -266,12 +273,25 @@ def apply_change(state, options, form):
         options["added"].append({"id": secrets.token_hex(4), "code": code, "title": form.get("title", "").strip()[:80],
                                  "credits": credits, "term": term, "kind": "waitlist", "for": replaces,
                                  "confirmed": form.get("kind") == "in"})
+        if not replaces:
+            flash(EXTRA.format(code))
+    elif action == "count_as":
+        replaces = form.get("for", "")
+        if replaces not in {i["id"] for i in items_left(categories)}:
+            return "Choose what the course counts as."
+        if any(a["for"] == replaces and not a.get("rejected") for a in options["added"]):
+            return "Another course you added already covers that requirement."
+        for added in options["added"]:
+            if added["id"] == form.get("id"):
+                added["for"] = replaces
     elif action in ("confirm", "unconfirm", "reject", "remove"):
         if action == "remove":
             options["added"] = [a for a in options["added"] if a["id"] != form.get("id")]
         for added in options["added"]:
             if added["id"] == form.get("id"):
                 added["confirmed"], added["rejected"] = action == "confirm", action == "reject"
+                if action == "confirm" and not added["for"]:
+                    flash(EXTRA.format(added["code"]))
     return ""
 
 
@@ -333,8 +353,8 @@ def skip_course(state, categories, options, form):
             moves.append([rival, term, f"time conflict with {labels.get(course, course)}"])
 
         def finish(move):
-            limit, choices = pace({**options, "skips": options["skips"] + [move]}, state["evaluation"]["graduate"])
-            semesters = make_semesters(categories, limit, choices, items)
+            semesters = make_semesters(categories, credit_limit(options, state["evaluation"]["graduate"]),
+                                       {**options, "skips": options["skips"] + [move]}, items)
             last = semesters[-1]
             return term_key(last["term"]), last["credits"]
 

@@ -5,9 +5,9 @@ from datetime import date
 
 from planner import CODE, COREQUISITES, _order
 
-FAST_LIMIT, MOST_CREDITS, SUMMER_LIMIT = 18, 21, 9  # up to 18 costs nothing extra, 21 is the maximum
+MOST_CREDITS, SUMMER_LIMIT = 21, 9  # LAU's maximum in a fall or spring semester, and in a summer
 LAST_DAY_TO_ADD = {"Spring": (1, 31), "Summer": (6, 15), "Fall": (9, 15)}  # roughly
-DEFAULTS = {"pace": "normal", "max_credits": 0, "summers": False, "electives_term": "", "abroad_term": "", "university": "", "university_country": "", "sheet": {}, "minor": "", "compare": "",
+DEFAULTS = {"max_credits": 0, "summer_credits": 0, "fill": False, "electives_term": "", "abroad_term": "", "university": "", "university_country": "", "sheet": {}, "minor": "", "compare": "",
             "skips": [], "closed": [], "added": []}
 
 # LAU's suggested plans use summers for these, so they're the likeliest to be offered.
@@ -46,12 +46,24 @@ def can_still_add(term, today=None):
     return today <= date(int(term.split()[-1]), month, day)
 
 
-def pace(options, graduate=False):
-    """Turn the chosen pace into a credit limit and planning options."""
-    if options.get("pace") in ("fast", "max"):
-        most = MOST_CREDITS if options["pace"] == "max" else FAST_LIMIT
-        return 12 if graduate else most, {**options, "summers": True, "fast": True}
-    return options["max_credits"] or (9 if graduate else 16), options
+def full_options(saved):
+    """Saved choices with the defaults filled in. Older plans chose a pace instead of credits."""
+    options = {**DEFAULTS, **saved}
+    old_pace, old_summers = options.pop("pace", "normal"), options.pop("summers", False)
+    if old_pace in ("fast", "max"):
+        options.update(max_credits=21 if old_pace == "max" else 18, summer_credits=SUMMER_LIMIT, fill=True)
+    elif old_summers:
+        options["summer_credits"] = SUMMER_LIMIT
+    return options
+
+
+def most_allowed(graduate=False):
+    return 12 if graduate else MOST_CREDITS
+
+
+def credit_limit(options, graduate=False):
+    """The most credits to plan in a fall or spring semester."""
+    return min(options["max_credits"] or (9 if graduate else 16), most_allowed(graduate))
 
 
 def _fill(items, space, waiting):
@@ -113,10 +125,20 @@ def with_added_courses(evaluation, categories, added):
     return view
 
 
-def match_item(code, items):
-    """Which requirement would this course fill? A named course first, then a list of choices."""
-    return next((i["id"] for i in items if code in i["codes"]),
-                next((i["id"] for i in items if code in i["options"]), ""))
+def match_item(code, items, covered=()):
+    """Which requirement would this course fill? The most specific one that isn't covered yet."""
+    listed = {c for i in items if "track" in i["title"].lower() for c in i["options"]}
+
+    def level(item):  # "MATH Elective level 300 and above"
+        found = re.search(r"\b(\d)00 (?:level )?(?:and|or) above", item["name"])
+        return (found and code[3:4] >= found[1] and code[3:4].isdigit()
+                and any(option[:3] == code[:3] for option in item["options"]))
+
+    rules = (lambda i: code in i["codes"], lambda i: code in i["options"], level,
+             lambda i: "any track" in i["name"].lower() and code in listed,
+             lambda i: "free elective" in i["name"].lower())
+    free = [i for i in items if i["id"] not in covered]
+    return next((i["id"] for rule in rules for i in free if rule(i)), "")
 
 
 def _comes_first(a, b):
@@ -191,30 +213,31 @@ def make_semesters(categories, max_credits, options=None, items=None):
 
     skips = {tuple(s[:2]) for s in options["skips"]}  # (course, semester), then the reason
     closed = {tuple(c) for c in options["closed"]}  # (course, season it isn't offered in)
-    semesters, term, fast = [], now, options.get("fast")
+    semesters, term, fast = [], now, options["fill"]
+    summers = options["summer_credits"] > 0
     if fast and can_still_add(now, options.get("today")):
         confirmed = [a for a in options["added"] if a["confirmed"] and a["term"] == now]
         season = now.split()[0]
         blocked = skips | {(course, now) for course, closed_in in closed if closed_in == season}
         extra, busy = _add_to_current(categories, waiting, blocked, known, now,
-                                      SUMMER_LIMIT if now.startswith("Summer") else max_credits, confirmed)
+                                      options["summer_credits"] if now.startswith("Summer") else max_credits, confirmed)
         if extra:
             waiting = [i for i in waiting if not any(i is x for x in extra)]
             passed |= {code for c in extra for code in c["codes"]}
             semesters.append({"term": now, "courses": extra, "credits": busy + sum(c["credits"] for c in extra),
                               "kind": "now", "busy": busy, "pending": [], "over": False})
     while (waiting or fixed) and len(semesters) < 40:
-        term = next_term(term, options["summers"])
+        term = next_term(term, summers)
         # A course added to a summer is kept even if the plan has no other summer courses.
-        if not options["summers"] and term.startswith("Fall") and f"Summer {term[-4:]}" in fixed:
+        if not summers and term.startswith("Fall") and f"Summer {term[-4:]}" in fixed:
             term = f"Summer {term[-4:]}"
         chosen = fixed.pop(term, [])
         total = sum(c["credits"] for c in chosen)
         kind = ("abroad" if term == options["abroad_term"] else
                 "electives" if term == options["electives_term"] else "")
-        limit = min(max_credits, SUMMER_LIMIT) if term.startswith("Summer") else max_credits
+        limit = min(max_credits, options["summer_credits"] or SUMMER_LIMIT) if term.startswith("Summer") else max_credits
         candidates = []
-        if kind != "abroad" and (options["summers"] or not term.startswith("Summer")):
+        if kind != "abroad" and (summers or not term.startswith("Summer")):
             candidates = [i for i in waiting if (i["id"], term) not in skips and (i["id"], term.split()[0]) not in closed
                           and (kind != "electives" or i["elective"])]
         ready = [i for i in candidates if _ready(i, waiting, passed, known)]
