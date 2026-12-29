@@ -168,3 +168,34 @@ def test_failing_a_current_course_and_undoing_it():
     unfail_course(e, "ECO201")
     assert (e["done"], e["progress"], e["left"]) == (before["done"], before["progress"], before["left"]) and not e["failed"]
     assert {c["code"] for c in e["minor_courses"]} == {c["code"] for c in before["minor_courses"]}
+
+
+@pytest.mark.parametrize("booked, done, progress", [({}, 60, 0), ({"FIN301": "Spring 2027"}, 57, 3)])
+def test_credits_lau_counts_are_kept_when_the_course_cannot_be_read(booked, done, progress):
+    """A transferred course can be printed differently, but LAU still marks its requirement as met."""
+    from fake_reports import PLANS, make
+    plan = "bs-business-banking-finance-2021"
+    code = "FIN301" if booked else "ACC203"
+    assert code in PLANS[plan]["courses"]
+    pdf, _ = make(plan, free=0, finished=[c for c in PLANS[plan]["courses"] if c not in booked], booked=booked, odd=(code,),
+                  makers=[("LAS205", "Change Makers", "Fall 2024"), ("LAS206", "Change Makers", "Fall 2024")])
+    evaluation = read_evaluation(io.BytesIO(pdf))
+    assert (evaluation["done"], evaluation["progress"], evaluation["left"]) == (done, progress, 0)
+    assert evaluation["adds_up"]
+    assert evaluation["unread"] == [{"name": code, "credits": 3, "status": "progress" if booked else "done"}]
+    client, csrf = visitor()
+    page = client.post("/result", data={"csrf": csrf, "report": (io.BytesIO(pdf), "capp.pdf")}).data.decode()
+    assert "don't add up" not in page and f"LAU counts {code} (3 credits), but we couldn't read" in page
+
+
+def test_an_area_lau_calls_complete_keeps_its_credits_when_a_rule_has_no_number():
+    from evaluation import _count, _fill
+    course = {"code": "SPA201", "title": "Spanish", "credits": 3.0, "term": "Fall 2025", "status": "progress"}
+    area = {"name": "Free Electives", "gap": 0, "required": 3.0, "notes": [], "requirements": [
+        {"name": "Free Elective", "need": 0.0, "met": True, "stars": "", "pending": False, "courses": [course]}]}
+    _count(area)
+    assert _fill([area], 3) == [] and (area["done"], area["progress"], area["left"]) == (0, 3, 0)
+
+
+def test_nothing_is_filled_in_when_the_report_already_adds_up(report):
+    assert read_evaluation(io.BytesIO(report))["unread"] == []

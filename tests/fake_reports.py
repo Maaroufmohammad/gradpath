@@ -36,7 +36,8 @@ def split(code):
 
 
 def make(plan="bs-economics-2026", seed=0, done=0.4, progress=0.1, minor=None, minor_taken=(), free=6, extra=(), scale=1.0,
-         phone=False, failing=0.0, booked=None, graduate=False, start=None, minor_total=False):
+         phone=False, failing=0.0, booked=None, finished=None, done_term="Fall 2026", graduate=False, start=None, minor_total=False,
+         makers=(), terms_by_year=None, odd=(), plain_free=False):
     """Returns (PDF, what the reader should find). `minor` is None, "named" or "listed"."""
     pick, data = random.Random(seed), PLANS[plan]
     program, major = PROGRAMS[plan]
@@ -48,15 +49,19 @@ def make(plan="bs-economics-2026", seed=0, done=0.4, progress=0.1, minor=None, m
         state = "done" if roll < done else "progress" if roll < done + progress else "left"
         state = dict(minor_taken).get(code, state) if minor == "listed" else state  # LAU counts a shared course for both
         state = "failed" if state == "left" and pick.random() < failing else state
-        terms[code] = "Fall 2026" if state != "progress" or pick.random() < 0.3 else "Spring 2027"
+        if finished is not None:
+            state = "done" if code in finished else "left"
+        terms[code] = done_term if state != "progress" or pick.random() < 0.3 else "Spring 2027"
+        if terms_by_year and state == "done":
+            terms[code] = terms_by_year[info["when"][:2]]
         if code in (booked or {}):  # {course: semester it's in, or "F"}
             state = "failed" if booked[code] == "F" else "progress"
             terms[code] = "Fall 2026" if state == "failed" else booked[code]
         expect["left" if state == "failed" else state] += credits
         rows.append((code, info["title"], credits, state))
     choices = [("Change Makers", 6), ("Free Elective", free)] if free else [("Change Makers", 6)]
-    for _, credits in choices:
-        expect["left"] += credits
+    for name, credits in choices:  # makers: [(code, title, semester)], the two Change Makers courses
+        expect["done" if makers and name == "Change Makers" else "left"] += credits
     out, y, page = io.BytesIO(), [0], [0]
     pdf = canvas.Canvas(out, pagesize=(612, 792))
 
@@ -106,9 +111,12 @@ def make(plan="bs-economics-2026", seed=0, done=0.4, progress=0.1, minor=None, m
         taken = ("", "", "", "", "-", "") if state == "left" else (
             terms[code], subject, number, title[:26], f"{credits:.2f}",
             {"done": "A", "failed": pick.choice(["F", "W", "D"])}.get(state, "In Progress"))
+        if code in odd:  # a course LAU prints in a way the reader doesn't know, like one from another university
+            taken = ("Transferred", "", "", "", "", taken[-1])
         row("No" if state in ("left", "failed") else "Yes", rule, *left, *taken)
 
     total, have = sum(expect.values()), expect["done"] + expect["progress"]
+    major_have = have - 3 * len(makers)
     new_page()
     line("Degree Evaluation Report", size=8)
     line("000000000 Test Student")
@@ -116,20 +124,23 @@ def make(plan="bs-economics-2026", seed=0, done=0.4, progress=0.1, minor=None, m
     line(f"Department : Any Department Major : {major} Starting Date of Program : {start or data['starts'][0]}")
     line(f"Level : {'Graduate' if graduate else 'Undergraduate'} Concentration : Request Number : 100")
     line(f"Degree: Bachelor of Science Minor : {'Business' if minor else ''} Results as of : 29-DEC-2026")
-    line(f"Total Number of Credits Required : No {total + (9 if minor_total else 0):.2f} {have:.2f}")
+    line(f"Total Number of Credits Required : {"No" if expect["left"] or expect["progress"] else "Yes"} {total + (9 if minor_total else 0):.2f} {have:.2f}")
     line("** Unofficial Degree Evaluation Report **")
-    area("Major Requirements", sum(r[2] for r in rows), have)
+    area("Major Requirements", sum(r[2] for r in rows), major_have)
     for entry in rows:
         course(*entry)
-    area("LAS Requirements", 6, 0)
-    row("No", "6 Cr. Change Makers*", "", "", "-", "", "", "", "", "-", "")
+    area("LAS Requirements", 6, 3 * len(makers))
+    for i, (code, title, term) in enumerate(makers):
+        row(*(("Yes", "6 Cr. Change Makers*", "", "", "-") if not i else ("",) * 5), term, *split(code), title[:26], "3.00", "A")
+    if not makers:
+        row("No", "6 Cr. Change Makers*", "", "", "-", "", "", "", "", "-", "")
     line("*See the catalog.", size=8)
     if minor == "listed":
         area("Minor Business 9 Add. cr.", 9, 3 * len(minor_taken))
         for i, (code, state) in enumerate(minor_taken or [("", "")]):
             subject, number = split(code) if code else ("", "")
             row(*(("No", "9 additional credits required*", "", "", "-") if not i else ("",) * 5),
-                *(("Fall 2026" if state == "done" else "Spring 2027", subject, number, "Minor course", "3.00",
+                *((done_term if state == "done" else "Spring 2027", subject, number, "Minor course", "3.00",
                    "C" if state == "done" else "In Progress") if code else ("",) * 6))
         line("*Choose 9 credits Business Minor Courses from:", size=8)
         line("ACC203, FIN301, MGT201, MKT201, ECO201/ECO202, FEB304, FIN302, HOM304,", size=8)
@@ -154,7 +165,7 @@ def make(plan="bs-economics-2026", seed=0, done=0.4, progress=0.1, minor=None, m
                 "FEB304", "FIN302", "HOM304", "MGT301", "MGT411", "MKT304", "OPM301"]
             code = next((c for c in options if c in taken), None)
             cells = ("", "", "", "", "-", "") if not code else (
-                "Fall 2026" if taken[code] == "done" else "Spring 2027", *split(code), "Minor course", "3.00",
+                done_term if taken[code] == "done" else "Spring 2027", *split(code), "Minor course", "3.00",
                 "C" if taken[code] == "done" else "In Progress")
             row("Yes" if code else "No", rule, subject, number, f"{credits:.2f}" if subject else "-", *cells)
         for text in MINOR["note"]:
