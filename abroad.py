@@ -1,7 +1,8 @@
 """Suggests courses at a host university that might count for what is left.
 
 "Accepted" courses come from LAU's Course Transfer Database: LAU gave another student
-credit for them. Everything else is a guess from the course's name. LAU decides each time.
+credit for them, so they were options in the past. The list a student uploads says what the
+university offers now. Everything else is a guess from the course's name. LAU decides each time.
 """
 import difflib
 import json
@@ -83,6 +84,21 @@ def _similar(a, b):
     return bool(a and b) and (a == b or (min(len(a), len(b)) >= 2 and (a <= b or b <= a)))
 
 
+def _listed_as(name, running):
+    """The courses on the student's list that look like this one: the same name first, then close names."""
+    own, numbers = words(name), set(re.findall(r"\b\d\b", name))
+    same = [c for c in running if c["words"] == own and own]
+    return same or [c for c in running if _similar(own, c["words"]) and (
+        not numbers or not c["numbers"] or numbers == c["numbers"])]
+
+
+def _on_list(courses):
+    """Read the saved list. Lists saved before semesters were read have only a name and ECTS."""
+    keys = ("name", "ects", "runs", "level", "link", "note")
+    rows = [dict(zip(keys, [*c, "", "", "", ""][:6])) for c in courses]
+    return [{**r, "words": words(r["name"]), "numbers": set(re.findall(r"\b\d\b", r["name"]))} for r in rows]
+
+
 def _plain(code):
     return re.sub(r"(?<=\d)H$", "", code)  # LAS208H is the honors version of LAS208
 
@@ -105,13 +121,11 @@ def _counts_for(item, taken):
     return lambda code: _plain(code) in listed and _plain(code) not in taken
 
 
-def suggest(items, taken, university, term, only_electives=False, sheet=()):
+def suggest(items, taken, university, term, only_electives=False, sheet=None):
     """For each course left: what LAU accepted before, possible matches, and a search link."""
     season = term.split()[0] if term else ""
     needed = taken | {code for i in items for code in i["codes"]}
-    running = [(name, ects, words(name)) for name, ects in sheet]
-    names = [w for _, _, w in running]
-    rows = []
+    running, rows = _on_list(sheet or ()), []  # no list is None, a list with no matches is empty
     for item in items:
         if only_electives and not item["elective"]:
             continue
@@ -119,12 +133,15 @@ def suggest(items, taken, university, term, only_electives=False, sheet=()):
         for i, course in enumerate(ACCEPTED.get(university, {}).get("courses", [])):
             if any(counts(code) for code in course["codes"]):
                 seasons = {t.split()[0] for t in course["terms"]}
+                now = _listed_as(course["name"], running)
+                runs = " or ".join(sorted({x for c in now for x in c["runs"].split(" or ") if x}))
                 matches.append({
                     "key": f"a{i}", "name": course["name"], "ects": course["ects"], "accepted": True,
                     "as": " + ".join(course["codes"]), "credits": course["credits"] / len(course["codes"]),
                     "other": " and ".join(sorted(OUTCOMES[university, _key(course["name"])] - {" + ".join(course["codes"])})),
-                    "when": course["terms"][-1], "same": season in seasons,
-                    "listed": (words(course["name"]) in names) if sheet else None})
+                    "when": course["terms"][-1], "same": season in (runs or seasons), "runs": runs,
+                    "listed": None if sheet is None else bool(now), "link": next((c["link"] for c in now if c["link"]), ""),
+                    "listed_as": " or ".join(c["name"] for c in now[:2] if _key(c["name"]) != _key(course["name"]))})
         known = {tuple(sorted(words(m["name"]))) for m in matches}
         for i, course in enumerate(FOUND.get(university, [])):
             if {item["name"], *item["codes"], *item["options"]} & set(course["for"]) and tuple(sorted(words(course["name"]))) not in known:
@@ -132,13 +149,18 @@ def suggest(items, taken, university, term, only_electives=False, sheet=()):
                                 "source": course["source"], "note": course["note"], "credits": item["credits"],
                                 "when": course["season"].lower(), "same": course["season"] == season, "listed": None})
         topics = [words(t) for t in ([item["title"]] if item["codes"] else item["options"].values())]
-        for i, (name, ects, own) in enumerate(running):
+        shown = {c["name"] for m in matches if m["accepted"] for c in _listed_as(m["name"], running)}
+        for i, course in enumerate(running):
+            own = course["words"]
+            if tuple(sorted(own)) in known or course["name"] in shown:
+                continue  # it's already there as a past option
             elsewhere = next((u for u, c in BY_NAME.get(tuple(sorted(own)), []) if any(counts(x) for x in c["codes"])), "")
-            if tuple(sorted(own)) not in known and (elsewhere or any(_similar(own, t) for t in topics)):
-                matches.append({"key": f"s{i}", "name": name, "ects": ects, "accepted": False, "credits": item["credits"],
-                                "note": f"LAU accepted a course with this name from {elsewhere}" if elsewhere
-                                else "From your Excel sheet", "when": "", "same": True, "listed": True})
-        matches.sort(key=lambda m: (m["listed"] is False, not m["accepted"], not m["same"], m["name"]))
+            if elsewhere or any(_similar(own, t) for t in topics):
+                matches.append({"key": f"s{i}", "name": course["name"], "ects": course["ects"], "accepted": False, "credits": item["credits"],
+                                "note": f"LAU accepted a course with this name from {elsewhere}" if elsewhere else "",
+                                "when": "", "same": not course["runs"] or season in course["runs"], "runs": course["runs"],
+                                "listed": True, "level": course["level"], "link": course["link"], "says": course["note"]})
+        matches.sort(key=lambda m: (m["listed"] is False, not m["same"], not m["accepted"], bool(m.get("level")), m["name"]))
         topic = item["title"] if item["codes"] and item["title"] else item["name"]
         rows.append({"item": item, "matches": matches, "search": "https://www.google.com/search?q=" + quote_plus(
             f"{university} {topic} course in English exchange students")})
@@ -147,7 +169,8 @@ def suggest(items, taken, university, term, only_electives=False, sheet=()):
 
 def useful_courses(items, taken, university, courses):
     """Keep only the sheet's courses that could matter, so a saved plan stays small."""
-    accepted = {tuple(sorted(words(c["name"]))) for c in ACCEPTED.get(university, {}).get("courses", [])}
+    running = _on_list(courses)
+    wanted = {c["name"] for past in ACCEPTED.get(university, {}).get("courses", []) for c in _listed_as(past["name"], running)}
     rows = suggest(items, taken, university, "", sheet=courses)
-    matched = {m["name"] for r in rows for m in r["matches"] if m["key"][0] == "s"}
-    return [c for c in courses if c[0] in matched or tuple(sorted(words(c[0]))) in accepted][:300]
+    wanted |= {m["name"] for r in rows for m in r["matches"] if m["key"][0] == "s"}
+    return [c for c in courses if c[0] in wanted][:300]

@@ -5,7 +5,7 @@ Upload an LAU Degree Evaluation Report and plan the rest of your degree.
 - See what's completed, what's left, and your progress
 - Get a semester-by-semester plan, at your own pace or as fast as possible
 - Move a course, plan an electives-only semester, or use summers
-- Plan a semester abroad: pick the university, see which courses LAU accepted from there before, upload its course list, and mark what LAU accepts for you
+- Plan a semester abroad: pick the university, see which courses LAU accepted from there in the past, upload the list of what it offers now (PDF, Excel or CSV) to find possible equivalences, and mark what LAU accepts for you
 - Say why you can't take a course (time conflict, not offered) and the plan readjusts
 - Add a waitlisted course: it counts once you're in
 - See what each minor would add, side by side with your plan without it
@@ -39,7 +39,7 @@ Then open http://127.0.0.1:5000
 | `not_taught.json` | Courses LAU isn't teaching this year, and minors that can't be planned yet |
 | `abroad.py`, `abroad.json` | Partner universities and courses LAU accepted from them before |
 | `mail.py` | Sends password reset links |
-| `sheet.py` | Reads a host university's Excel list of courses |
+| `sheet.py` | Reads a host university's list of courses (PDF, Excel or CSV) |
 | `accounts.py` | Sign up, log in and saved plans (SQLite) |
 | `app.py` | The web pages |
 | `plans/`, `prerequisites.json`, `corequisites.json` | LAU's suggested plans and prerequisites |

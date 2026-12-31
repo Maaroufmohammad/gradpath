@@ -305,7 +305,7 @@ def apply_change(state, options, form):
         if not options["university"]:
             return "Choose your university first."
         if not file or not file.filename:
-            return "Choose the Excel sheet first."
+            return "Choose the list of courses first."
         try:
             courses = read_courses(file.read())
         except BadSheet as error:
@@ -439,11 +439,11 @@ def find_matches(categories, options):
     if not (options["abroad_term"] and options["university"]):
         return []
     return suggest(items_left(categories), taken_codes(categories), options["university"], options["abroad_term"],
-                   options["abroad_term"] == options["electives_term"], options["sheet"].get("courses", []))
+                   options["abroad_term"] == options["electives_term"], options["sheet"].get("courses"))
 
 
 def add_abroad(categories, options, form):
-    """Add a course abroad. It waits for LAU's approval before it counts."""
+    """Add a course abroad. It waits for LAU's approval, unless LAU accepted it before and it isn't missing from the new list."""
     term, items = options["abroad_term"], {i["id"]: i for i in items_left(categories)}
     replaces = form.get("for", "")
     if not term:
@@ -463,7 +463,7 @@ def add_abroad(categories, options, form):
         return f"You already added enough for {items[replaces]['label']}. Remove a course first."
     credits = min(found["credits"] if found else items[replaces]["credits"], space)
     options["added"].append({"id": secrets.token_hex(4), "code": name, "title": "", "credits": credits,
-                             "term": term, "kind": "abroad", "for": replaces, "confirmed": bool(found and found["accepted"]), "rejected": False,
+                             "term": term, "kind": "abroad", "for": replaces, "confirmed": bool(found and found["accepted"] and found["listed"] is not False), "rejected": False,
                              "ects": found["ects"] if found else 0})
     return ""
 
