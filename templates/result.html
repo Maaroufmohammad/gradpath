@@ -109,7 +109,7 @@
   <section class="group"><h3>{{ s.term }} <small>{{ s.credits|cr }} credits</small></h3>
     {% if s.kind %}<p class="kind">{{ {"abroad": "Abroad" ~ (" at " ~ o.university if o.university else "") ~ (", electives only" if s.term == o.electives_term else ""), "electives": "Electives only", "now": "Add these to your " ~ s.busy|default(0)|cr ~ " credits"}[s.kind] }}</p>{% endif %}
     {% if s.over %}<p class="muted">This is over your credit limit.</p>{% endif %}
-    {% if s.kind == "abroad" and not s.courses %}<p class="muted">Add your courses on the Study abroad page. They appear here once LAU accepts them.</p>{% endif %}
+    {% if s.kind == "abroad" and not s.courses %}<p class="muted">Add your courses on the Study abroad page. They appear here once LAU accepts them.</p>{% elif s.kind == "abroad" %}<p class="muted">Not guaranteed. Check that each course opens in {{ s.term }}.</p>{% endif %}
     {% if not s.courses and not s.kind %}<p class="muted">Nothing you need opens this semester.</p>{% endif %}
     <ul>{% for x in s.courses %}<li><strong>{{ x.name }}{% if x.tag == "minor" %} <em>Minor</em>{% elif x.tag %} <em>{{ "Abroad" if x.tag == "abroad" else "Added" }}</em>{% endif %}</strong><span class="muted">{{ x.title or (x.credits|cr ~ " credits") }}</span>{% if x.too_early %}<span class="error early">You need to pass {{ x.too_early|join(", ") }} first. Move this course to a later semester.</span>{% endif %}
       {% if x.tag not in ("abroad", "waitlist") %}<details class="why"><summary aria-label="Can't take {{ x.name }} in {{ s.term }}">Not this semester</summary>
@@ -176,7 +176,7 @@
 
 <section class="page" id="abroad">
 <h1>Study abroad</h1>
-<p class="lead">Pick where you're going and see which courses LAU accepted from there before.</p>
+<p class="lead">Pick where you're going. You'll see courses LAU accepted from there in the past, and you can upload the list of what's offered now.</p>
 {% if error and page == "abroad" %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <form class="card settings" action="{{ url_for('change_plan') }}#abroad" method="post">{{ hidden("abroad", "abroad") }}
   <div><label for="aterm">Semester</label>
@@ -191,22 +191,29 @@
 {% if o.added|selectattr("kind", "equalto", "abroad")|list %}<a class="wide-button go" href="#study">Generate new study plan</a>{% endif %}
 {% if o.abroad_term and o.university %}
 <form class="card settings sheet" action="{{ url_for('change_plan') }}#abroad" method="post" enctype="multipart/form-data">{{ hidden("sheet", "abroad") }}
-  <div class="check"><label for="sheet">Excel sheet of {{ o.university }}'s courses</label><input id="sheet" name="sheet" type="file" accept=".xlsx,.xls,.csv" required>
-  <p class="muted">{% if o.sheet %}Using your sheet of {{ o.sheet.total }} courses. Upload another to replace it.{% else %}Optional. The one LAU's international office gives you.{% endif %}</p></div>
-  <button>Use this sheet</button>
+  <div class="check"><label for="sheet">List of courses {{ o.university }} offers now</label><input id="sheet" name="sheet" type="file" accept=".pdf,.xlsx,.xls,.csv" required>
+  <p class="muted">{% if o.sheet %}Using your list of {{ o.sheet.total }} courses. Upload another to replace it.{% else %}PDF, Excel or CSV. The one the International Services Office sends you.{% endif %}</p></div>
+  <button>Use this list</button>
 </form>
 {% set rows = matches|selectattr("matches")|list %}{% set unmatched = matches|rejectattr("matches")|list %}
 <h2 class="part">Matches for {{ o.abroad_term }}{{ ", electives only" if o.abroad_term == o.electives_term }}</h2>
 <p class="lead">Green means LAU accepted it before, so it counts in your plan as soon as you add it. Anything else waits until LAU accepts it.</p>
-{% if o.university and not known_university %}<p class="hint">We don't have past acceptances from {{ o.university }}. Upload its Excel sheet, or add courses yourself below.</p>{% endif %}
+<p class="warning" role="note"><strong>Not guaranteed.</strong> Past options are based on past information. The course might not open at {{ o.university }} in {{ o.abroad_term }}. Check with LAU's International Services Office before you count on it.</p>
+{% if not known_university %}<p class="hint">We don't have past acceptances from {{ o.university }}. Upload its list of courses, or add courses yourself below.</p>{% endif %}
+{% macro offer(c, item) %}<div class="offer {{ 'yes' if c.accepted and c.listed is not sameas false }}"><span>{% if c.source %}<a href="{{ c.source }}" target="_blank" rel="noopener">{{ c.name }}</a>{% else %}<strong>{{ c.name }}</strong>{% endif %}
+    <span class="muted block">{% if c.accepted %}LAU accepted it as {{ c.as }} for {{ c.credits|cr }} credits, {{ c.when }}{% elif c.when %}Runs in {{ c.when }}{% elif c.runs %}Listed for {{ c.runs|lower }}{% else %}On your list{% endif %}{% if c.ects %}, {{ c.ects|cr }} ECTS{% endif %}{% if c.level %}. {{ c.level }} level, so check that you can take it{% endif %}{% if c.note %}. {{ c.note }}{% endif %}{% if c.says %}. The list says: {{ c.says }}{% endif %}{% if c.other %}. LAU has also counted it as {{ c.other }}, so confirm this one{% endif %}</span>
+    {% if c.accepted and c.listed %}<span class="muted block">On your new list{% if c.listed_as %} as {{ c.listed_as }}{% endif %}{% if c.runs %}, for {{ c.runs|lower }}{% endif %}</span>{% elif c.listed is sameas false %}<span class="muted block">Not on your new list, so it may not open</span>{% endif %}
+    {% if not c.same %}<span class="late block">{% if c.runs %}Not listed for {{ o.abroad_term.split()[0]|lower }}{% else %}Check it runs in {{ o.abroad_term.split()[0]|lower }}{% endif %}</span>{% endif %}
+    {% if c.link %}<a class="block" href="{{ c.link }}" target="_blank" rel="noopener">Course description</a>{% endif %}</span>
+    <form action="{{ url_for('change_plan') }}#abroad" method="post">{{ hidden("add_abroad", "abroad") }}<input type="hidden" name="for" value="{{ item.id }}"><input type="hidden" name="key" value="{{ c.key }}"><button aria-label="Add {{ c.name }} for {{ item.label }}">Add</button></form></div>{% endmacro %}
 {% for m in rows %}<section class="group match">
   <h3><span>{{ m.item.label }} <span class="muted">{{ m.item.title }}</span></span><small>{{ m.item.credits|cr }} credits</small></h3>
-  {% for c in m.matches %}{% if loop.index == 5 %}<details><summary>Show {{ m.matches|length - 4 }} more</summary>{% endif %}
-  <div class="offer {{ 'yes' if c.accepted }}"><span>{% if c.source %}<a href="{{ c.source }}" target="_blank" rel="noopener">{{ c.name }}</a>{% else %}<strong>{{ c.name }}</strong>{% endif %}
-    <span class="muted block">{% if c.accepted %}Accepted as {{ c.as }} for {{ c.credits|cr }} credits, {{ c.when }}{% else %}Possible match{% if c.when %}, runs in {{ c.when }}{% endif %}{% endif %}{% if c.ects %}, {{ c.ects|cr }} ECTS{% endif %}{% if c.note %}. {{ c.note }}{% endif %}{% if c.other %}. LAU has also counted it as {{ c.other }}, so confirm this one{% endif %}{% if c.listed is sameas false %}. Not in your sheet{% elif not c.same %}. Check it runs in {{ o.abroad_term.split()[0]|lower }}{% endif %}</span></span>
-    <form action="{{ url_for('change_plan') }}#abroad" method="post">{{ hidden("add_abroad", "abroad") }}<input type="hidden" name="for" value="{{ m.item.id }}"><input type="hidden" name="key" value="{{ c.key }}"><button aria-label="Add {{ c.name }} for {{ m.item.label }}">Add</button></form></div>
-  {% if loop.last and loop.index > 4 %}</details>{% endif %}{% endfor %}
+  {% for title, found in [("Past options", m.matches|selectattr("accepted")|list), ("Possible equivalences", m.matches|rejectattr("accepted")|list)] if found %}<h4>{{ title }}</h4>
+  {% for c in found %}{% if loop.index == 5 %}<details><summary>Show {{ found|length - 4 }} more</summary>{% endif %}
+  {{ offer(c, m.item) }}
+  {% if loop.last and loop.index > 4 %}</details>{% endif %}{% endfor %}{% endfor %}
 </section>{% endfor %}
+{% if rows %}<p class="muted">Possible equivalences are matched by course name. Compare the course description with LAU's before you ask for approval. They wait in your plan until LAU accepts them.</p>{% endif %}
 {% if unmatched %}<section class="group"><h3>No match yet</h3><p class="muted">Press one to search the web.</p>
 <p class="chips">{% for m in unmatched %}<a class="chip open" href="{{ m.search }}" target="_blank" rel="noopener">{{ m.item.label }}</a>{% endfor %}</p></section>{% endif %}
 {% if matches %}<form class="card settings" action="{{ url_for('change_plan') }}#abroad" method="post">{{ hidden("add_abroad", "abroad") }}
